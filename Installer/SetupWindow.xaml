@@ -1,0 +1,158 @@
+<Window x:Class="AntiPilotSetup.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="AntiPilot Setup"
+        Width="540"
+        Height="560"
+        ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen"
+        Background="Transparent"
+        AllowsTransparency="True"
+        WindowStyle="None"
+        FontFamily="Segoe UI Variable, Segoe UI">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="40"
+                            ResizeBorderThickness="0"
+                            GlassFrameThickness="0"
+                            CornerRadius="8"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Border Background="{DynamicResource WinBg}"
+            BorderBrush="{DynamicResource WinBorder}"
+            BorderThickness="1"
+            CornerRadius="8"
+            ClipToBounds="True">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Windows 11 Title Bar -->
+            <Border Grid.Row="0" Background="{DynamicResource WinNavBg}" BorderBrush="{DynamicResource WinDivider}" BorderThickness="0,0,0,1" Padding="16,0,4,0">
+                <DockPanel>
+                    <TextBlock Text="AntiPilot Setup  •  by Realm" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextSecondary}" VerticalAlignment="Center"/>
+                    <Button DockPanel.Dock="Right"
+                            HorizontalAlignment="Right"
+                            Style="{StaticResource Win11CaptionButton}"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                            Click="BtnClose_Click">
+                        <TextBlock Text="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
+                    </Button>
+                </DockPanel>
+            </Border>
+
+            <!-- Content -->
+            <Grid Grid.Row="1" Margin="24,20,24,22">
+                <!-- STEP 1: OPTIONS -->
+                <StackPanel x:Name="StepOptions">
+                    <Border Background="{DynamicResource WinCardBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="8" Padding="18,16" Margin="0,0,0,16">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="44" Height="44" CornerRadius="8" Background="{DynamicResource WinAccentSubtle}" Margin="0,0,14,0">
+                                <TextBlock Text="&#xE8B0;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{DynamicResource WinAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtSetupHeader" Text="Install AntiPilot" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}"/>
+                                <TextBlock x:Name="TxtSetupSubheader" Text="Version 1.1.0  •  by Realm" FontSize="12.5" Foreground="{DynamicResource WinTextSecondary}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Install Location" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,8"/>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <RadioButton x:Name="OptCurrentUser" Grid.Column="0" IsChecked="True" Cursor="Hand" GroupName="Scope">
+                            <RadioButton.Template>
+                                <ControlTemplate TargetType="RadioButton">
+                                    <Border x:Name="Card" Background="{DynamicResource WinCardBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1.2" CornerRadius="6" Padding="14,10">
+                                        <StackPanel>
+                                            <TextBlock Text="Just for me" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}"/>
+                                            <TextBlock Text="AppData\Local\Programs" FontSize="11" Foreground="{DynamicResource WinTextSecondary}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource WinAccentSubtle}"/>
+                                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource WinAccent}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </RadioButton.Template>
+                        </RadioButton>
+
+                        <RadioButton x:Name="OptAllUsers" Grid.Column="2" Cursor="Hand" GroupName="Scope">
+                            <RadioButton.Template>
+                                <ControlTemplate TargetType="RadioButton">
+                                    <Border x:Name="Card" Background="{DynamicResource WinCardBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1.2" CornerRadius="6" Padding="14,10">
+                                        <StackPanel>
+                                            <TextBlock Text="All users (Admin)" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}"/>
+                                            <TextBlock Text="C:\Program Files\AntiPilot" FontSize="11" Foreground="{DynamicResource WinTextSecondary}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource WinAccentSubtle}"/>
+                                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource WinAccent}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </RadioButton.Template>
+                        </RadioButton>
+                    </Grid>
+
+                    <Border Background="{DynamicResource WinCardBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,18">
+                        <StackPanel>
+                            <CheckBox x:Name="ChkStartMenu" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,10" Content="Add to Start Menu"/>
+                            <CheckBox x:Name="ChkDesktop" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,10" Content="Create Desktop shortcut"/>
+                            <CheckBox x:Name="ChkAutoStart" Style="{StaticResource Win11ToggleSwitch}" IsChecked="False" Margin="0,0,0,10" Content="Start in tray when Windows signs in"/>
+                            <CheckBox x:Name="ChkLinkPlugin" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Content="Connect Antigravity MCP plugin"/>
+                        </StackPanel>
+                    </Border>
+
+                    <DockPanel>
+                        <Button x:Name="BtnInstallAction" DockPanel.Dock="Right" Style="{StaticResource Win11AccentButton}" Content="Install" Click="BtnInstall_Click"/>
+                        <Button DockPanel.Dock="Left" HorizontalAlignment="Left" Style="{StaticResource Win11SecondaryButton}" Content="Cancel" Click="BtnClose_Click"/>
+                    </DockPanel>
+                </StackPanel>
+
+                <!-- STEP 2: INSTALLING -->
+                <StackPanel x:Name="StepProgress" Visibility="Collapsed" VerticalAlignment="Center">
+                    <TextBlock Text="Installing AntiPilot..." FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="TxtProgressStatus" Text="Preparing installation..." FontSize="13" Foreground="{DynamicResource WinTextSecondary}" HorizontalAlignment="Center" Margin="0,8,0,20"/>
+                    <Border Background="{DynamicResource WinCardAltBg}" CornerRadius="3" Height="6" ClipToBounds="True">
+                        <ProgressBar x:Name="InstallProgressBar"
+                                     Height="6"
+                                     Minimum="0"
+                                     Maximum="100"
+                                     Value="15"
+                                     Background="Transparent"
+                                     Foreground="{DynamicResource WinAccent}"
+                                     BorderThickness="0"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- STEP 3: DONE -->
+                <StackPanel x:Name="StepDone" Visibility="Collapsed" VerticalAlignment="Center">
+                    <Border Background="{DynamicResource WinSuccessBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="8" Padding="20" Margin="0,0,0,20">
+                        <StackPanel>
+                            <TextBlock Text="AntiPilot is ready" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource WinSuccessFg}"/>
+                            <TextBlock x:Name="TxtInstalledSummary" Text="Installed cleanly." FontSize="13" Foreground="{DynamicResource WinSuccessFg}" Opacity="0.92" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource Win11SecondaryButton}" Content="Finish" Margin="0,0,8,0" Click="BtnClose_Click"/>
+                        <Button Style="{StaticResource Win11AccentButton}" Content="Launch AntiPilot" Click="BtnLaunch_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

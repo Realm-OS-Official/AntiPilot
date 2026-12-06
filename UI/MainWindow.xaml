@@ -1,0 +1,525 @@
+<Window x:Class="AntiPilot.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="AntiPilot"
+        Width="900"
+        Height="640"
+        MinWidth="760"
+        MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        Background="Transparent"
+        AllowsTransparency="True"
+        WindowStyle="None"
+        FontFamily="Segoe UI Variable, Segoe UI">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="42"
+                            ResizeBorderThickness="6"
+                            GlassFrameThickness="0"
+                            CornerRadius="8"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Border Background="{DynamicResource WinBg}"
+            BorderBrush="{DynamicResource WinBorder}"
+            BorderThickness="1"
+            CornerRadius="8"
+            ClipToBounds="True">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="42"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="210"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Windows 11 Title Bar -->
+            <Border Grid.Row="0" Grid.ColumnSpan="2"
+                    Background="{DynamicResource WinNavBg}"
+                    BorderBrush="{DynamicResource WinDivider}"
+                    BorderThickness="0,0,0,1"
+                    Padding="14,0,4,0">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="20" Height="20" CornerRadius="4"
+                                Background="{DynamicResource WinAccentSubtle}"
+                                Margin="0,0,10,0">
+                            <TextBlock Text="&#xE8B0;"
+                                       FontFamily="Segoe MDL2 Assets"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource WinAccent}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="AntiPilot"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource WinTextPrimary}"
+                                   VerticalAlignment="Center"/>
+                        <Border x:Name="PrivilegeChip"
+                                Margin="10,0,0,0"
+                                Padding="8,2"
+                                CornerRadius="4"
+                                Background="{DynamicResource WinCardAltBg}"
+                                BorderBrush="{DynamicResource WinBorder}"
+                                BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <TextBlock x:Name="PrivilegeChipText"
+                                       Text="Standard"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource WinTextSecondary}"/>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button x:Name="BtnThemeToggle"
+                                Style="{StaticResource Win11CaptionButton}"
+                                ToolTip="Toggle Light / Dark Mode"
+                                Click="BtnThemeToggle_Click">
+                            <TextBlock x:Name="ThemeIcon" Text="&#xE706;" FontFamily="Segoe MDL2 Assets" FontSize="13"/>
+                        </Button>
+                        <Button Style="{StaticResource Win11CaptionButton}" ToolTip="Minimize" Click="BtnMinimize_Click">
+                            <TextBlock Text="&#xE921;" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
+                        </Button>
+                        <Button Style="{StaticResource Win11CaptionButton}" ToolTip="Maximize / Restore" Click="BtnMaximize_Click">
+                            <TextBlock Text="&#xE922;" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
+                        </Button>
+                        <Button Style="{StaticResource Win11CaptionButton}" ToolTip="Minimize to System Tray" Click="BtnCloseToTray_Click">
+                            <TextBlock Text="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="10"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Windows 11 NavigationView Pane -->
+            <Border Grid.Row="1" Grid.Column="0"
+                    Background="{DynamicResource WinNavBg}"
+                    BorderBrush="{DynamicResource WinDivider}"
+                    BorderThickness="0,0,1,0"
+                    Padding="0,10,0,10">
+                <DockPanel LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Top">
+                        <RadioButton x:Name="NavControl"
+                                     Style="{StaticResource Win11NavItem}"
+                                     Content="Control"
+                                     Tag="&#xE80F;"
+                                     IsChecked="True"
+                                     Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavActivity"
+                                     Style="{StaticResource Win11NavItem}"
+                                     Content="Activity Log"
+                                     Tag="&#xE81C;"
+                                     Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavSystem"
+                                     Style="{StaticResource Win11NavItem}"
+                                     Content="System &amp; Displays"
+                                     Tag="&#xE7F4;"
+                                     Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavSettings"
+                                     Style="{StaticResource Win11NavItem}"
+                                     Content="Settings"
+                                     Tag="&#xE713;"
+                                     Checked="Nav_Checked"/>
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom" Margin="8,0">
+                        <TextBlock Text="AntiPilot • by Realm"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource WinTextSecondary}"
+                                   Margin="10,0,0,8"/>
+                        <Button Style="{StaticResource Win11SecondaryButton}"
+                                HorizontalAlignment="Stretch"
+                                Content="Exit Host"
+                                Click="BtnExitHost_Click"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Main Content Area -->
+            <Grid Grid.Row="1" Grid.Column="1" Margin="24,20,24,20">
+                <!-- PAGE 1: CONTROL -->
+                <ScrollViewer x:Name="PageControl" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="PC Control" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,14"/>
+
+                        <!-- Status Card -->
+                        <Border x:Name="HeroCard"
+                                Background="{DynamicResource WinSuccessBg}"
+                                BorderBrush="{DynamicResource WinBorder}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="20,18"
+                                Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <DockPanel Grid.Row="0" LastChildFill="True">
+                                    <Border DockPanel.Dock="Right"
+                                            Background="{DynamicResource WinCardBg}"
+                                            BorderBrush="{DynamicResource WinBorder}"
+                                            BorderThickness="1"
+                                            CornerRadius="4"
+                                            Padding="10,5"
+                                            VerticalAlignment="Top">
+                                        <TextBlock x:Name="TxtHotkeyPill"
+                                                   Text="Kill Switch: Ctrl + Shift + F12"
+                                                   FontSize="11.5"
+                                                   Foreground="{DynamicResource WinTextSecondary}"/>
+                                    </Border>
+
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse x:Name="StatusPulseDot"
+                                                 Width="10" Height="10"
+                                                 Fill="{DynamicResource WinSuccess}"
+                                                 Margin="0,0,12,0"
+                                                 VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtHeroState"
+                                                       Text="ARMED"
+                                                       FontSize="18"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource WinSuccessFg}"/>
+                                            <TextBlock x:Name="TxtHeroSubtitle"
+                                                       Text="AI mouse, keyboard &amp; screen control is active"
+                                                       FontSize="12.5"
+                                                       Opacity="0.9"
+                                                       Foreground="{DynamicResource WinSuccessFg}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <WrapPanel Grid.Row="1" Margin="0,16,0,0">
+                                    <Button x:Name="BtnPauseResume"
+                                            Style="{StaticResource Win11AccentButton}"
+                                            Content="Pause AI Control"
+                                            Margin="0,0,8,0"
+                                            Click="BtnPauseResume_Click"/>
+                                    <Button x:Name="BtnEmergencyStop"
+                                            Style="{StaticResource Win11DangerButton}"
+                                            Content="Emergency Stop"
+                                            Margin="0,0,8,0"
+                                            Click="BtnEmergencyStop_Click"/>
+                                    <Button x:Name="BtnRestartAdmin"
+                                            Style="{StaticResource Win11SecondaryButton}"
+                                            Content="Restart as Administrator"
+                                            Click="BtnRestartAdmin_Click"/>
+                                </WrapPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Two-Column Settings & Telemetry -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.25*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="1*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Permissions Card -->
+                            <Border Grid.Column="0"
+                                    Background="{DynamicResource WinCardBg}"
+                                    BorderBrush="{DynamicResource WinBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="18,16">
+                                <StackPanel>
+                                    <TextBlock Text="Permissions &amp; Cursor"
+                                               FontSize="14.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource WinTextPrimary}"
+                                               Margin="0,0,0,12"/>
+
+                                    <CheckBox x:Name="ChkSeparateCursor" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,12" Checked="Permission_Changed" Unchecked="Permission_Changed">
+                                        <StackPanel>
+                                            <TextBlock Text="Separate AI Cursor" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Keep your mouse free while Anti uses an AI pointer" FontSize="11.5" Foreground="{DynamicResource WinTextSecondary}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Separator Background="{DynamicResource WinDivider}" Margin="0,0,0,12"/>
+
+                                    <CheckBox x:Name="ChkMouse" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,12" Checked="Permission_Changed" Unchecked="Permission_Changed">
+                                        <StackPanel>
+                                            <TextBlock Text="Mouse Control"/>
+                                            <TextBlock Text="Move, click, drag, and scroll" FontSize="11.5" Foreground="{DynamicResource WinTextSecondary}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+
+                                    <CheckBox x:Name="ChkKeyboard" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,12" Checked="Permission_Changed" Unchecked="Permission_Changed">
+                                        <StackPanel>
+                                            <TextBlock Text="Keyboard Input"/>
+                                            <TextBlock Text="Type text and trigger hotkeys" FontSize="11.5" Foreground="{DynamicResource WinTextSecondary}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+
+                                    <CheckBox x:Name="ChkScreenshots" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,12" Checked="Permission_Changed" Unchecked="Permission_Changed">
+                                        <StackPanel>
+                                            <TextBlock Text="Screen Capture"/>
+                                            <TextBlock Text="Read display frames &amp; cursor" FontSize="11.5" Foreground="{DynamicResource WinTextSecondary}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+
+                                    <CheckBox x:Name="ChkWindows" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,12" Checked="Permission_Changed" Unchecked="Permission_Changed">
+                                        <StackPanel>
+                                            <TextBlock Text="Window Focus &amp; List"/>
+                                            <TextBlock Text="Inspect and switch windows" FontSize="11.5" Foreground="{DynamicResource WinTextSecondary}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+
+                                    <CheckBox x:Name="ChkClickRipple" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Checked="Permission_Changed" Unchecked="Permission_Changed">
+                                        <StackPanel>
+                                            <TextBlock Text="Click Indicator"/>
+                                            <TextBlock Text="Show brief ring on AI clicks" FontSize="11.5" Foreground="{DynamicResource WinTextSecondary}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Live Telemetry Card -->
+                            <Border Grid.Column="2"
+                                    Background="{DynamicResource WinCardBg}"
+                                    BorderBrush="{DynamicResource WinBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="18,16">
+                                <StackPanel>
+                                    <TextBlock Text="Live Telemetry"
+                                               FontSize="14.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource WinTextPrimary}"
+                                               Margin="0,0,0,12"/>
+
+                                    <Border Background="{DynamicResource WinCardAltBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="6" Padding="12,9" Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="AI CURSOR" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource WinTextSecondary}"/>
+                                                <TextBlock x:Name="TxtLiveAiCursor" Text="0, 0" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource WinSuccess}" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="YOUR CURSOR" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource WinTextSecondary}"/>
+                                                <TextBlock x:Name="TxtLiveCursor" Text="0, 0" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource WinAccent}" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Background="{DynamicResource WinCardAltBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="6" Padding="12,9" Margin="0,0,0,8">
+                                        <StackPanel>
+                                            <TextBlock Text="ACTIVE WINDOW" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource WinTextSecondary}"/>
+                                            <TextBlock x:Name="TxtLiveWindow" Text="—" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                            <TextBlock x:Name="TxtLiveWindowMeta" Text="" FontSize="11" Foreground="{DynamicResource WinTextSecondary}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Background="{DynamicResource WinCardAltBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="6" Padding="12,9" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <TextBlock Text="DISPLAY &amp; DPI" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource WinTextSecondary}"/>
+                                            <TextBlock x:Name="TxtLiveDisplay" Text="—" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Button Style="{StaticResource Win11SecondaryButton}"
+                                            Content="Open Screenshots Folder"
+                                            HorizontalAlignment="Stretch"
+                                            Click="BtnOpenScreenshots_Click"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- PAGE 2: ACTIVITY LOG -->
+                <Grid x:Name="PageActivity" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Style="{StaticResource Win11SecondaryButton}" Content="Screenshots" Margin="0,0,8,0" Click="BtnOpenScreenshots_Click"/>
+                            <Button Style="{StaticResource Win11SecondaryButton}" Content="Clear Log" Click="BtnClearLog_Click"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="Activity Log" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}"/>
+                            <TextBlock Text="Real-time audit trail of mouse, keyboard, and screen actions" FontSize="12.5" Foreground="{DynamicResource WinTextSecondary}"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
+                        <RadioButton x:Name="FilterAll" Style="{StaticResource Win11FilterTab}" Content="All" IsChecked="True" Checked="LogFilter_Changed"/>
+                        <RadioButton x:Name="FilterAllowed" Style="{StaticResource Win11FilterTab}" Content="Allowed" Checked="LogFilter_Changed"/>
+                        <RadioButton x:Name="FilterBlocked" Style="{StaticResource Win11FilterTab}" Content="Blocked" Checked="LogFilter_Changed"/>
+                    </StackPanel>
+
+                    <Border Grid.Row="2"
+                            Background="{DynamicResource WinCardBg}"
+                            BorderBrush="{DynamicResource WinBorder}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="8">
+                        <ListBox x:Name="LogListBox"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Foreground="{DynamicResource WinTextPrimary}"
+                                 FontFamily="Consolas"
+                                 FontSize="12"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+                    </Border>
+                </Grid>
+
+                <!-- PAGE 3: SYSTEM & DISPLAYS -->
+                <ScrollViewer x:Name="PageSystem" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,14">
+                            <Button DockPanel.Dock="Right"
+                                    Style="{StaticResource Win11SecondaryButton}"
+                                    Content="Refresh"
+                                    Click="BtnRefreshSystem_Click"/>
+                            <StackPanel>
+                                <TextBlock Text="System &amp; Displays" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}"/>
+                                <TextBlock Text="Monitors, DPI scaling, UIPI privilege status, and open windows" FontSize="12.5" Foreground="{DynamicResource WinTextSecondary}"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Border Background="{DynamicResource WinCardBg}"
+                                BorderBrush="{DynamicResource WinBorder}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="16"
+                                Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Connected Displays" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,8"/>
+                                <TextBlock x:Name="TxtMonitorsDetail" Text="Loading..." FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource WinCardBg}"
+                                BorderBrush="{DynamicResource WinBorder}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="Visible Top-Level Windows (with UIPI Elevation Status)" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,8"/>
+                                <ListBox x:Name="WindowsListBox"
+                                         Height="250"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         FontFamily="Consolas"
+                                         FontSize="12"
+                                         Foreground="{DynamicResource WinTextSecondary}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- PAGE 4: SETTINGS -->
+                <ScrollViewer x:Name="PageSettings" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Settings" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,14"/>
+
+                        <Border Background="{DynamicResource WinCardBg}"
+                                BorderBrush="{DynamicResource WinBorder}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="18,16"
+                                Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Appearance &amp; Startup" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,12"/>
+
+                                <CheckBox x:Name="ChkDarkMode" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,12" Checked="ChkDarkMode_Changed" Unchecked="ChkDarkMode_Changed">
+                                    <StackPanel>
+                                        <TextBlock Text="Dark Mode"/>
+                                        <TextBlock Text="Use Windows 11 dark theme" FontSize="11.5" Foreground="{DynamicResource WinTextSecondary}"/>
+                                    </StackPanel>
+                                </CheckBox>
+                                <Separator Background="{DynamicResource WinDivider}" Margin="0,0,0,12"/>
+
+                                <CheckBox x:Name="ChkAutoStart" Style="{StaticResource Win11ToggleSwitch}" Checked="ChkAutoStart_Changed" Unchecked="ChkAutoStart_Changed">
+                                    <StackPanel>
+                                        <TextBlock Text="Launch in Tray on Windows Sign-In"/>
+                                        <TextBlock Text="Start AntiPilot minimized to the system tray" FontSize="11.5" Foreground="{DynamicResource WinTextSecondary}"/>
+                                    </StackPanel>
+                                </CheckBox>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource WinCardBg}"
+                                BorderBrush="{DynamicResource WinBorder}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="18,16"
+                                Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Installation &amp; Antigravity MCP" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,8"/>
+                                <TextBlock x:Name="TxtInstallPath" Text="Executable: —" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="TxtMcpLinkPath" Text="Antigravity MCP target: —" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+                                <WrapPanel>
+                                    <Button Style="{StaticResource Win11AccentButton}"
+                                            Content="Link Antigravity Plugin"
+                                            Margin="0,0,8,0"
+                                            Click="BtnRelinkMcp_Click"/>
+                                    <Button x:Name="BtnUninstall"
+                                            Style="{StaticResource Win11SecondaryButton}"
+                                            Content="Uninstall AntiPilot"
+                                            Click="BtnUninstall_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource WinCardBg}"
+                                BorderBrush="{DynamicResource WinBorder}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="18,16">
+                            <StackPanel>
+                                <TextBlock Text="GitHub Auto-Updates" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="TxtUpdateStatus" Text="Version 1.1.0  •  Set your GitHub repo when published" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+                                <CheckBox x:Name="ChkDailyUpdates" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,12" Checked="ChkDailyUpdates_Changed" Unchecked="ChkDailyUpdates_Changed">
+                                    <StackPanel>
+                                        <TextBlock Text="Check GitHub Releases Daily"/>
+                                        <TextBlock Text="Asks your permission before downloading and installing updates" FontSize="11.5" Foreground="{DynamicResource WinTextSecondary}"/>
+                                    </StackPanel>
+                                </CheckBox>
+
+                                <TextBlock Text="GitHub Repository (owner/repo or URL)" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" Margin="0,0,0,6"/>
+                                <TextBox x:Name="TxtGitHubRepo"
+                                         Background="{DynamicResource WinCardAltBg}"
+                                         Foreground="{DynamicResource WinTextPrimary}"
+                                         BorderBrush="{DynamicResource WinBorder}"
+                                         BorderThickness="1"
+                                         Padding="10,7"
+                                         FontSize="13"
+                                         Margin="0,0,0,12"/>
+
+                                <WrapPanel>
+                                    <Button Style="{StaticResource Win11SecondaryButton}"
+                                            Content="Save Repo"
+                                            Margin="0,0,8,0"
+                                            Click="BtnSaveUpdateRepo_Click"/>
+                                    <Button x:Name="BtnCheckUpdates"
+                                            Style="{StaticResource Win11AccentButton}"
+                                            Content="Check for Updates"
+                                            Click="BtnCheckUpdates_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

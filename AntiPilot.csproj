@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets\AntiPilot.ico</ApplicationIcon>
+    <AssemblyName>AntiPilot</AssemblyName>
+    <RootNamespace>AntiPilot</RootNamespace>
+    <Version>1.1.0</Version>
+    <Authors>Realm</Authors>
+    <Company>Realm</Company>
+    <Copyright>Copyright © 2026 Realm</Copyright>
+    <Product>AntiPilot PC Control</Product>
+    <Description>Windows 11-style desktop mouse, keyboard, and screen control app with MCP server for Antigravity, by Realm</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Installer\**" />
+    <Page Remove="Installer\**" />
+    <None Remove="Installer\**" />
+    <Resource Include="Assets\AntiPilot.ico" />
+  </ItemGroup>
+
+</Project>
