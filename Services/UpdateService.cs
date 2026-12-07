@@ -8,7 +8,7 @@ namespace AntiPilot.Services;
 
 public sealed class UpdateSettings
 {
-    public string GitHubRepo { get; set; } = "";
+    public string GitHubRepo { get; set; } = UpdateService.DefaultGitHubRepo;
     public bool CheckDaily { get; set; } = true;
     public DateTime? LastCheckedUtc { get; set; }
 }
@@ -24,6 +24,8 @@ public sealed record UpdateCheckResult(
 
 public static class UpdateService
 {
+    public const string DefaultGitHubRepo = "Realm-OS-Official/AntiPilot";
+
     private static readonly string SettingsPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "AntiPilot",
@@ -83,7 +85,6 @@ public static class UpdateService
     public static bool ShouldCheckDaily(UpdateSettings settings)
     {
         if (!settings.CheckDaily) return false;
-        if (NormalizeRepo(settings.GitHubRepo) is null) return false;
         if (!settings.LastCheckedUtc.HasValue) return true;
         return (DateTime.UtcNow - settings.LastCheckedUtc.Value).TotalHours >= 24;
     }
@@ -91,11 +92,7 @@ public static class UpdateService
     public static async Task<UpdateCheckResult> CheckForUpdateAsync(string? repoInput = null, CancellationToken ct = default)
     {
         var settings = LoadSettings();
-        string? repo = NormalizeRepo(repoInput ?? settings.GitHubRepo);
-        if (repo is null)
-        {
-            throw new InvalidOperationException("No GitHub repository configured (expected 'owner/repo').");
-        }
+        string repo = NormalizeRepo(repoInput) ?? DefaultGitHubRepo;
 
         string url = $"https://api.github.com/repos/{repo}/releases/latest";
         using var resp = await Http.GetAsync(url, ct).ConfigureAwait(false);
@@ -133,6 +130,7 @@ public static class UpdateService
             }
         }
 
+        settings.GitHubRepo = repo;
         settings.LastCheckedUtc = DateTime.UtcNow;
         SaveSettings(settings);
 

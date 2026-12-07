@@ -10,7 +10,7 @@
     <ApplicationIcon>..\Assets\AntiPilot.ico</ApplicationIcon>
     <AssemblyName>AntiPilotSetup</AssemblyName>
     <RootNamespace>AntiPilotSetup</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Authors>Realm</Authors>
     <Company>Realm</Company>
     <Copyright>Copyright © 2026 Realm</Copyright>

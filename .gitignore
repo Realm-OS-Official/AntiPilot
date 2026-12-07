@@ -1,0 +1,9 @@
+bin/
+obj/
+dist/
+Installer/bin/
+Installer/obj/
+FirefoxExtension/
+WebMcp/
+*.user
+.vs/

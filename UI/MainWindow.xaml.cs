@@ -105,7 +105,7 @@ public partial class MainWindow : Window
         ChkDarkMode.IsChecked = ThemeManager.IsDark;
         var upd = UpdateService.LoadSettings();
         ChkDailyUpdates.IsChecked = upd.CheckDaily;
-        TxtGitHubRepo.Text = upd.GitHubRepo;
+        TxtUpdateStatus.Text = $"Version {InstallManager.AppVersion}  •  Updates from github.com/{UpdateService.DefaultGitHubRepo}";
         _suppressUiEvents = false;
 
         RefreshInstallInfo();
@@ -535,35 +535,8 @@ public partial class MainWindow : Window
         UpdateService.SaveSettings(s);
     }
 
-    private void BtnSaveUpdateRepo_Click(object sender, RoutedEventArgs e)
-    {
-        string? normalized = UpdateService.NormalizeRepo(TxtGitHubRepo.Text);
-        var s = UpdateService.LoadSettings();
-        s.GitHubRepo = normalized ?? "";
-        UpdateService.SaveSettings(s);
-        TxtGitHubRepo.Text = s.GitHubRepo;
-        TxtUpdateStatus.Text = string.IsNullOrEmpty(s.GitHubRepo)
-            ? $"Current version: v{InstallManager.AppVersion}  •  Auto-update repo cleared"
-            : $"Current version: v{InstallManager.AppVersion}  •  Tracking github.com/{s.GitHubRepo}";
-    }
-
     private async void BtnCheckUpdates_Click(object sender, RoutedEventArgs e)
     {
-        string? normalized = UpdateService.NormalizeRepo(TxtGitHubRepo.Text);
-        if (normalized is null)
-        {
-            System.Windows.MessageBox.Show(
-                this,
-                "Enter your GitHub repository (for example: username/antipilot) and click Save Repo first.",
-                "AntiPilot Updates",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-            return;
-        }
-
-        var s = UpdateService.LoadSettings();
-        s.GitHubRepo = normalized;
-        UpdateService.SaveSettings(s);
         await CheckAndPromptUpdateAsync(manual: true);
     }
 

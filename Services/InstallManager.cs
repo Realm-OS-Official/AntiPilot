@@ -12,7 +12,7 @@ public static class InstallManager
     public const string AppId = "AntiPilot";
     public const string DisplayName = "AntiPilot PC Control";
     public const string Publisher = "Realm";
-    public const string AppVersion = "1.1.0";
+    public const string AppVersion = "1.1.1";
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string UninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AntiPilot";
 

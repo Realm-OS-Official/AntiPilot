@@ -55,7 +55,7 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock x:Name="TxtSetupHeader" Text="Install AntiPilot" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}"/>
-                                <TextBlock x:Name="TxtSetupSubheader" Text="Version 1.1.0  •  by Realm" FontSize="12.5" Foreground="{DynamicResource WinTextSecondary}" Margin="0,2,0,0"/>
+                                <TextBlock x:Name="TxtSetupSubheader" Text="Version 1.1.1  •  by Realm" FontSize="12.5" Foreground="{DynamicResource WinTextSecondary}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>

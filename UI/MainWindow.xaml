@@ -486,7 +486,7 @@
                                 Padding="18,16">
                             <StackPanel>
                                 <TextBlock Text="GitHub Auto-Updates" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,4"/>
-                                <TextBlock x:Name="TxtUpdateStatus" Text="Version 1.1.0  •  Set your GitHub repo when published" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <TextBlock x:Name="TxtUpdateStatus" Text="Version 1.1.1  •  Updates from github.com/Realm-OS-Official/AntiPilot" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                                 <CheckBox x:Name="ChkDailyUpdates" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,12" Checked="ChkDailyUpdates_Changed" Unchecked="ChkDailyUpdates_Changed">
                                     <StackPanel>
@@ -495,21 +495,7 @@
                                     </StackPanel>
                                 </CheckBox>
 
-                                <TextBlock Text="GitHub Repository (owner/repo or URL)" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" Margin="0,0,0,6"/>
-                                <TextBox x:Name="TxtGitHubRepo"
-                                         Background="{DynamicResource WinCardAltBg}"
-                                         Foreground="{DynamicResource WinTextPrimary}"
-                                         BorderBrush="{DynamicResource WinBorder}"
-                                         BorderThickness="1"
-                                         Padding="10,7"
-                                         FontSize="13"
-                                         Margin="0,0,0,12"/>
-
                                 <WrapPanel>
-                                    <Button Style="{StaticResource Win11SecondaryButton}"
-                                            Content="Save Repo"
-                                            Margin="0,0,8,0"
-                                            Click="BtnSaveUpdateRepo_Click"/>
                                     <Button x:Name="BtnCheckUpdates"
                                             Style="{StaticResource Win11AccentButton}"
                                             Content="Check for Updates"
