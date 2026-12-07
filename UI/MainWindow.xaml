@@ -17,51 +17,54 @@
         <shell:WindowChrome CaptionHeight="42"
                             ResizeBorderThickness="6"
                             GlassFrameThickness="0"
-                            CornerRadius="8"/>
+                            CornerRadius="12"/>
     </shell:WindowChrome.WindowChrome>
 
     <Border Background="{DynamicResource WinBg}"
             BorderBrush="{DynamicResource WinBorder}"
             BorderThickness="1"
-            CornerRadius="8"
+            CornerRadius="12"
             ClipToBounds="True">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="42"/>
+                <RowDefinition Height="44"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="210"/>
+                <ColumnDefinition Width="216"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Windows 11 Title Bar -->
+            <!-- Antigravity-Style Title Bar -->
             <Border Grid.Row="0" Grid.ColumnSpan="2"
                     Background="{DynamicResource WinNavBg}"
                     BorderBrush="{DynamicResource WinDivider}"
                     BorderThickness="0,0,0,1"
-                    Padding="14,0,4,0">
+                    Padding="16,0,6,0">
                 <Grid>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="20" Height="20" CornerRadius="4"
-                                Background="{DynamicResource WinAccentSubtle}"
-                                Margin="0,0,10,0">
-                            <TextBlock Text="&#xE8B0;"
-                                       FontFamily="Segoe MDL2 Assets"
-                                       FontSize="11"
-                                       Foreground="{DynamicResource WinAccent}"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"/>
-                        </Border>
+                        <Viewbox Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center">
+                            <Canvas Width="64" Height="64">
+                                <Path Data="M16 10 L16 52 L27 41.5 L37 56 L43.5 52 L33.5 37.5 L48 35 Z"
+                                      Fill="{DynamicResource WinTextPrimary}"/>
+                                <Ellipse Canvas.Left="41" Canvas.Top="7" Width="14" Height="14"
+                                         Fill="{DynamicResource WinRainbowBrush}"/>
+                            </Canvas>
+                        </Viewbox>
                         <TextBlock Text="AntiPilot"
-                                   FontSize="12.5"
+                                   FontSize="13.5"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource WinTextPrimary}"
                                    VerticalAlignment="Center"/>
+                        <TextBlock Text="for Google Antigravity"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource WinTextSecondary}"
+                                   Margin="6,1,0,0"
+                                   VerticalAlignment="Center"/>
                         <Border x:Name="PrivilegeChip"
                                 Margin="10,0,0,0"
-                                Padding="8,2"
-                                CornerRadius="4"
+                                Padding="9,2"
+                                CornerRadius="10"
                                 Background="{DynamicResource WinCardAltBg}"
                                 BorderBrush="{DynamicResource WinBorder}"
                                 BorderThickness="1"
@@ -127,11 +130,11 @@
                                      Checked="Nav_Checked"/>
                     </StackPanel>
 
-                    <StackPanel DockPanel.Dock="Bottom" Margin="8,0">
-                        <TextBlock Text="AntiPilot • by Realm"
+                    <StackPanel DockPanel.Dock="Bottom" Margin="10,0">
+                        <TextBlock Text="AntiPilot v1.1.2 • by Realm"
                                    FontSize="11"
                                    Foreground="{DynamicResource WinTextSecondary}"
-                                   Margin="10,0,0,8"/>
+                                   Margin="8,0,0,8"/>
                         <Button Style="{StaticResource Win11SecondaryButton}"
                                 HorizontalAlignment="Stretch"
                                 Content="Exit Host"
@@ -145,29 +148,43 @@
                 <!-- PAGE 1: CONTROL -->
                 <ScrollViewer x:Name="PageControl" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="PC Control" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,14"/>
+                        <DockPanel Margin="0,0,0,14">
+                            <Border DockPanel.Dock="Right"
+                                    Background="{DynamicResource WinCardBg}"
+                                    BorderBrush="{DynamicResource WinBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="10,4"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="Antigravity MCP Host" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource WinTextSecondary}"/>
+                            </Border>
+                            <TextBlock Text="Desktop Control" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}"/>
+                        </DockPanel>
 
                         <!-- Status Card -->
                         <Border x:Name="HeroCard"
                                 Background="{DynamicResource WinSuccessBg}"
                                 BorderBrush="{DynamicResource WinBorder}"
                                 BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="20,18"
+                                CornerRadius="14"
+                                ClipToBounds="True"
                                 Margin="0,0,0,14">
                             <Grid>
                                 <Grid.RowDefinitions>
+                                    <RowDefinition Height="2"/>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
 
-                                <DockPanel Grid.Row="0" LastChildFill="True">
+                                <Rectangle Grid.Row="0" Fill="{DynamicResource WinRainbowBrush}"/>
+
+                                <DockPanel Grid.Row="1" LastChildFill="True" Margin="20,16,20,0">
                                     <Border DockPanel.Dock="Right"
                                             Background="{DynamicResource WinCardBg}"
                                             BorderBrush="{DynamicResource WinBorder}"
                                             BorderThickness="1"
-                                            CornerRadius="4"
-                                            Padding="10,5"
+                                            CornerRadius="14"
+                                            Padding="12,5"
                                             VerticalAlignment="Top">
                                         <TextBlock x:Name="TxtHotkeyPill"
                                                    Text="Kill Switch: Ctrl + Shift + F12"
@@ -196,7 +213,7 @@
                                     </StackPanel>
                                 </DockPanel>
 
-                                <WrapPanel Grid.Row="1" Margin="0,16,0,0">
+                                <WrapPanel Grid.Row="2" Margin="20,16,20,18">
                                     <Button x:Name="BtnPauseResume"
                                             Style="{StaticResource Win11AccentButton}"
                                             Content="Pause AI Control"
@@ -228,7 +245,7 @@
                                     Background="{DynamicResource WinCardBg}"
                                     BorderBrush="{DynamicResource WinBorder}"
                                     BorderThickness="1"
-                                    CornerRadius="8"
+                                    CornerRadius="14"
                                     Padding="18,16">
                                 <StackPanel>
                                     <TextBlock Text="Permissions &amp; Cursor"
@@ -287,7 +304,7 @@
                                     Background="{DynamicResource WinCardBg}"
                                     BorderBrush="{DynamicResource WinBorder}"
                                     BorderThickness="1"
-                                    CornerRadius="8"
+                                    CornerRadius="14"
                                     Padding="18,16">
                                 <StackPanel>
                                     <TextBlock Text="Live Telemetry"
@@ -296,7 +313,7 @@
                                                Foreground="{DynamicResource WinTextPrimary}"
                                                Margin="0,0,0,12"/>
 
-                                    <Border Background="{DynamicResource WinCardAltBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="6" Padding="12,9" Margin="0,0,0,8">
+                                    <Border Background="{DynamicResource WinCardAltBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="10" Padding="12,9" Margin="0,0,0,8">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
@@ -308,12 +325,12 @@
                                             </StackPanel>
                                             <StackPanel Grid.Column="1">
                                                 <TextBlock Text="YOUR CURSOR" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource WinTextSecondary}"/>
-                                                <TextBlock x:Name="TxtLiveCursor" Text="0, 0" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource WinAccent}" Margin="0,2,0,0"/>
+                                                <TextBlock x:Name="TxtLiveCursor" Text="0, 0" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource WinBrandBlue}" Margin="0,2,0,0"/>
                                             </StackPanel>
                                         </Grid>
                                     </Border>
 
-                                    <Border Background="{DynamicResource WinCardAltBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="6" Padding="12,9" Margin="0,0,0,8">
+                                    <Border Background="{DynamicResource WinCardAltBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="10" Padding="12,9" Margin="0,0,0,8">
                                         <StackPanel>
                                             <TextBlock Text="ACTIVE WINDOW" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource WinTextSecondary}"/>
                                             <TextBlock x:Name="TxtLiveWindow" Text="—" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
@@ -321,7 +338,7 @@
                                         </StackPanel>
                                     </Border>
 
-                                    <Border Background="{DynamicResource WinCardAltBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="6" Padding="12,9" Margin="0,0,0,12">
+                                    <Border Background="{DynamicResource WinCardAltBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="10" Padding="12,9" Margin="0,0,0,12">
                                         <StackPanel>
                                             <TextBlock Text="DISPLAY &amp; DPI" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource WinTextSecondary}"/>
                                             <TextBlock x:Name="TxtLiveDisplay" Text="—" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,2,0,0"/>
@@ -367,8 +384,8 @@
                             Background="{DynamicResource WinCardBg}"
                             BorderBrush="{DynamicResource WinBorder}"
                             BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="8">
+                            CornerRadius="14"
+                            Padding="10">
                         <ListBox x:Name="LogListBox"
                                  Background="Transparent"
                                  BorderThickness="0"
@@ -396,7 +413,7 @@
                         <Border Background="{DynamicResource WinCardBg}"
                                 BorderBrush="{DynamicResource WinBorder}"
                                 BorderThickness="1"
-                                CornerRadius="8"
+                                CornerRadius="14"
                                 Padding="16"
                                 Margin="0,0,0,12">
                             <StackPanel>
@@ -408,7 +425,7 @@
                         <Border Background="{DynamicResource WinCardBg}"
                                 BorderBrush="{DynamicResource WinBorder}"
                                 BorderThickness="1"
-                                CornerRadius="8"
+                                CornerRadius="14"
                                 Padding="16">
                             <StackPanel>
                                 <TextBlock Text="Visible Top-Level Windows (with UIPI Elevation Status)" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,8"/>
@@ -432,7 +449,7 @@
                         <Border Background="{DynamicResource WinCardBg}"
                                 BorderBrush="{DynamicResource WinBorder}"
                                 BorderThickness="1"
-                                CornerRadius="8"
+                                CornerRadius="14"
                                 Padding="18,16"
                                 Margin="0,0,0,12">
                             <StackPanel>
@@ -458,7 +475,7 @@
                         <Border Background="{DynamicResource WinCardBg}"
                                 BorderBrush="{DynamicResource WinBorder}"
                                 BorderThickness="1"
-                                CornerRadius="8"
+                                CornerRadius="14"
                                 Padding="18,16"
                                 Margin="0,0,0,12">
                             <StackPanel>
@@ -482,11 +499,11 @@
                         <Border Background="{DynamicResource WinCardBg}"
                                 BorderBrush="{DynamicResource WinBorder}"
                                 BorderThickness="1"
-                                CornerRadius="8"
+                                CornerRadius="14"
                                 Padding="18,16">
                             <StackPanel>
                                 <TextBlock Text="GitHub Auto-Updates" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,4"/>
-                                <TextBlock x:Name="TxtUpdateStatus" Text="Version 1.1.1  •  Updates from github.com/Realm-OS-Official/AntiPilot" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <TextBlock x:Name="TxtUpdateStatus" Text="Version 1.1.2  •  Updates from github.com/Realm-OS-Official/AntiPilot" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                                 <CheckBox x:Name="ChkDailyUpdates" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,12" Checked="ChkDailyUpdates_Changed" Unchecked="ChkDailyUpdates_Changed">
                                     <StackPanel>

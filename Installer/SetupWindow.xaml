@@ -16,13 +16,13 @@
         <shell:WindowChrome CaptionHeight="40"
                             ResizeBorderThickness="0"
                             GlassFrameThickness="0"
-                            CornerRadius="8"/>
+                            CornerRadius="12"/>
     </shell:WindowChrome.WindowChrome>
 
     <Border Background="{DynamicResource WinBg}"
             BorderBrush="{DynamicResource WinBorder}"
             BorderThickness="1"
-            CornerRadius="8"
+            CornerRadius="12"
             ClipToBounds="True">
         <Grid>
             <Grid.RowDefinitions>
@@ -48,14 +48,21 @@
             <Grid Grid.Row="1" Margin="24,20,24,22">
                 <!-- STEP 1: OPTIONS -->
                 <StackPanel x:Name="StepOptions">
-                    <Border Background="{DynamicResource WinCardBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="8" Padding="18,16" Margin="0,0,0,16">
+                    <Border Background="{DynamicResource WinCardBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="14" Padding="18,16" Margin="0,0,0,16">
                         <StackPanel Orientation="Horizontal">
-                            <Border Width="44" Height="44" CornerRadius="8" Background="{DynamicResource WinAccentSubtle}" Margin="0,0,14,0">
-                                <TextBlock Text="&#xE8B0;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{DynamicResource WinAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource WinAccentSubtle}" Margin="0,0,14,0">
+                                <Viewbox Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Canvas Width="64" Height="64">
+                                        <Path Data="M16 10 L16 52 L27 41.5 L37 56 L43.5 52 L33.5 37.5 L48 35 Z"
+                                              Fill="{DynamicResource WinTextPrimary}"/>
+                                        <Ellipse Canvas.Left="41" Canvas.Top="7" Width="14" Height="14"
+                                                 Fill="{DynamicResource WinRainbowBrush}"/>
+                                    </Canvas>
+                                </Viewbox>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock x:Name="TxtSetupHeader" Text="Install AntiPilot" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}"/>
-                                <TextBlock x:Name="TxtSetupSubheader" Text="Version 1.1.1  •  by Realm" FontSize="12.5" Foreground="{DynamicResource WinTextSecondary}" Margin="0,2,0,0"/>
+                                <TextBlock x:Name="TxtSetupSubheader" Text="Version 1.1.2  •  by Realm" FontSize="12.5" Foreground="{DynamicResource WinTextSecondary}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -71,7 +78,7 @@
                         <RadioButton x:Name="OptCurrentUser" Grid.Column="0" IsChecked="True" Cursor="Hand" GroupName="Scope">
                             <RadioButton.Template>
                                 <ControlTemplate TargetType="RadioButton">
-                                    <Border x:Name="Card" Background="{DynamicResource WinCardBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1.2" CornerRadius="6" Padding="14,10">
+                                    <Border x:Name="Card" Background="{DynamicResource WinCardBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1.2" CornerRadius="10" Padding="14,10">
                                         <StackPanel>
                                             <TextBlock Text="Just for me" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}"/>
                                             <TextBlock Text="AppData\Local\Programs" FontSize="11" Foreground="{DynamicResource WinTextSecondary}" Margin="0,2,0,0"/>
@@ -80,7 +87,7 @@
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsChecked" Value="True">
                                             <Setter TargetName="Card" Property="Background" Value="{DynamicResource WinAccentSubtle}"/>
-                                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource WinAccent}"/>
+                                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource WinBrandBlue}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -90,7 +97,7 @@
                         <RadioButton x:Name="OptAllUsers" Grid.Column="2" Cursor="Hand" GroupName="Scope">
                             <RadioButton.Template>
                                 <ControlTemplate TargetType="RadioButton">
-                                    <Border x:Name="Card" Background="{DynamicResource WinCardBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1.2" CornerRadius="6" Padding="14,10">
+                                    <Border x:Name="Card" Background="{DynamicResource WinCardBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1.2" CornerRadius="10" Padding="14,10">
                                         <StackPanel>
                                             <TextBlock Text="All users (Admin)" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}"/>
                                             <TextBlock Text="C:\Program Files\AntiPilot" FontSize="11" Foreground="{DynamicResource WinTextSecondary}" Margin="0,2,0,0"/>
@@ -99,7 +106,7 @@
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsChecked" Value="True">
                                             <Setter TargetName="Card" Property="Background" Value="{DynamicResource WinAccentSubtle}"/>
-                                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource WinAccent}"/>
+                                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource WinBrandBlue}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -107,7 +114,7 @@
                         </RadioButton>
                     </Grid>
 
-                    <Border Background="{DynamicResource WinCardBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,18">
+                    <Border Background="{DynamicResource WinCardBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="14" Padding="16,12" Margin="0,0,0,18">
                         <StackPanel>
                             <CheckBox x:Name="ChkStartMenu" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,10" Content="Add to Start Menu"/>
                             <CheckBox x:Name="ChkDesktop" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,10" Content="Create Desktop shortcut"/>
@@ -133,14 +140,14 @@
                                      Maximum="100"
                                      Value="15"
                                      Background="Transparent"
-                                     Foreground="{DynamicResource WinAccent}"
+                                     Foreground="{DynamicResource WinBrandBlue}"
                                      BorderThickness="0"/>
                     </Border>
                 </StackPanel>
 
                 <!-- STEP 3: DONE -->
                 <StackPanel x:Name="StepDone" Visibility="Collapsed" VerticalAlignment="Center">
-                    <Border Background="{DynamicResource WinSuccessBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="8" Padding="20" Margin="0,0,0,20">
+                    <Border Background="{DynamicResource WinSuccessBg}" BorderBrush="{DynamicResource WinBorder}" BorderThickness="1" CornerRadius="14" Padding="20" Margin="0,0,0,20">
                         <StackPanel>
                             <TextBlock Text="AntiPilot is ready" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource WinSuccessFg}"/>
                             <TextBlock x:Name="TxtInstalledSummary" Text="Installed cleanly." FontSize="13" Foreground="{DynamicResource WinSuccessFg}" Opacity="0.92" TextWrapping="Wrap" Margin="0,8,0,0"/>

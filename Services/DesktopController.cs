@@ -44,7 +44,7 @@ public sealed class DesktopController
             onAiCursorMoved: (x, y) =>
             {
                 SafetySettings snap = GetSettingsSnapshot();
-                AiCursorUpdated?.Invoke(x, y, snap.SeparateAiCursor, snap.State);
+                AiCursorUpdated?.Invoke(x, y, snap.SeparateAiCursor && snap.State == ControlState.Armed, snap.State);
             });
     }
 
@@ -86,7 +86,7 @@ public sealed class DesktopController
         }
         SettingsChanged?.Invoke(snapshot);
         var (ax, ay) = _input.GetAiCursorPosition();
-        AiCursorUpdated?.Invoke(ax, ay, snapshot.SeparateAiCursor, snapshot.State);
+        AiCursorUpdated?.Invoke(ax, ay, snapshot.SeparateAiCursor && snapshot.State == ControlState.Armed, snapshot.State);
     }
 
     public void TriggerEmergencyStop()

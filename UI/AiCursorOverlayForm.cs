@@ -45,7 +45,9 @@ public sealed class AiCursorOverlayForm : Form
             Invalidate();
         }
 
-        if (!visible)
+        // Never display the AI pointer when paused or emergency-stopped
+        bool shouldShow = visible && state == ControlState.Armed;
+        if (!shouldShow)
         {
             if (Visible) Hide();
             return;

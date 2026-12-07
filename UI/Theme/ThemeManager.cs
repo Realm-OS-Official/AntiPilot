@@ -14,63 +14,67 @@ public static class ThemeManager
         IsDark = dark;
         if (dark)
         {
-            SetBrush(resources, "WinBg", "#202020");
-            SetBrush(resources, "WinNavBg", "#1C1C1C");
-            SetBrush(resources, "WinCardBg", "#2B2B2B");
-            SetBrush(resources, "WinCardAltBg", "#323232");
-            SetBrush(resources, "WinHoverBg", "#383838");
-            SetBrush(resources, "WinBorder", "#3A3A3A");
-            SetBrush(resources, "WinDivider", "#303030");
+            // Antigravity Obsidian Dark Palette
+            SetBrush(resources, "WinBg", "#0B0D12");
+            SetBrush(resources, "WinNavBg", "#0F1117");
+            SetBrush(resources, "WinCardBg", "#141720");
+            SetBrush(resources, "WinCardAltBg", "#1A1E29");
+            SetBrush(resources, "WinHoverBg", "#212634");
+            SetBrush(resources, "WinBorder", "#242A38");
+            SetBrush(resources, "WinDivider", "#1C202B");
 
-            SetBrush(resources, "WinAccent", "#60CDFF");
-            SetBrush(resources, "WinAccentHover", "#56BBEB");
-            SetBrush(resources, "WinOnAccent", "#000000");
-            SetBrush(resources, "WinAccentSubtle", "#263A47");
+            SetBrush(resources, "WinAccent", "#FFFFFF");
+            SetBrush(resources, "WinAccentHover", "#E2E8F0");
+            SetBrush(resources, "WinOnAccent", "#0B0D12");
+            SetBrush(resources, "WinAccentSubtle", "#192236");
+            SetBrush(resources, "WinBrandBlue", "#3B82F6");
 
-            SetBrush(resources, "WinSuccess", "#6CCB5F");
-            SetBrush(resources, "WinSuccessBg", "#1F3022");
-            SetBrush(resources, "WinSuccessFg", "#DDF7D9");
+            SetBrush(resources, "WinSuccess", "#34D399");
+            SetBrush(resources, "WinSuccessBg", "#0E221B");
+            SetBrush(resources, "WinSuccessFg", "#A7F3D0");
 
-            SetBrush(resources, "WinCaution", "#FCE100");
-            SetBrush(resources, "WinCautionBg", "#352F1A");
-            SetBrush(resources, "WinCautionFg", "#FFF4CE");
+            SetBrush(resources, "WinCaution", "#FBBF24");
+            SetBrush(resources, "WinCautionBg", "#261E0E");
+            SetBrush(resources, "WinCautionFg", "#FDE68A");
 
-            SetBrush(resources, "WinCritical", "#C42B1C");
-            SetBrush(resources, "WinCriticalBg", "#3B1D1D");
-            SetBrush(resources, "WinCriticalFg", "#FDE7E9");
+            SetBrush(resources, "WinCritical", "#EF4444");
+            SetBrush(resources, "WinCriticalBg", "#291216");
+            SetBrush(resources, "WinCriticalFg", "#FECACA");
 
-            SetBrush(resources, "WinTextPrimary", "#FFFFFF");
-            SetBrush(resources, "WinTextSecondary", "#B6B6B6");
+            SetBrush(resources, "WinTextPrimary", "#F8FAFC");
+            SetBrush(resources, "WinTextSecondary", "#94A3B8");
         }
         else
         {
-            SetBrush(resources, "WinBg", "#F3F3F3");
-            SetBrush(resources, "WinNavBg", "#EEEEEE");
-            SetBrush(resources, "WinCardBg", "#FFFFFF");
-            SetBrush(resources, "WinCardAltBg", "#F6F6F6");
-            SetBrush(resources, "WinHoverBg", "#EAEAEA");
-            SetBrush(resources, "WinBorder", "#E2E2E2");
-            SetBrush(resources, "WinDivider", "#E5E5E5");
+            // Antigravity Crisp Light Canvas
+            SetBrush(resources, "WinBg", "#FFFFFF");
+            SetBrush(resources, "WinNavBg", "#FAFAFB");
+            SetBrush(resources, "WinCardBg", "#F8F9FA");
+            SetBrush(resources, "WinCardAltBg", "#F1F3F5");
+            SetBrush(resources, "WinHoverBg", "#EAECEF");
+            SetBrush(resources, "WinBorder", "#E5E7EB");
+            SetBrush(resources, "WinDivider", "#ECEEF2");
 
-            SetBrush(resources, "WinAccent", "#0067C0");
-            SetBrush(resources, "WinAccentHover", "#005A9E");
+            SetBrush(resources, "WinAccent", "#111111");
+            SetBrush(resources, "WinAccentHover", "#27272A");
             SetBrush(resources, "WinOnAccent", "#FFFFFF");
-            SetBrush(resources, "WinAccentSubtle", "#E6F2FB");
+            SetBrush(resources, "WinAccentSubtle", "#EEF2FF");
+            SetBrush(resources, "WinBrandBlue", "#2563EB");
 
-            SetBrush(resources, "WinSuccess", "#0F7B0F");
-            SetBrush(resources, "WinSuccessBg", "#DFF6DD");
-            SetBrush(resources, "WinSuccessFg", "#0F5B0F");
+            SetBrush(resources, "WinSuccess", "#10B981");
+            SetBrush(resources, "WinSuccessBg", "#ECFDF5");
+            SetBrush(resources, "WinSuccessFg", "#065F46");
 
-            SetBrush(resources, "WinCaution", "#9D5D00");
-            SetBrush(resources, "WinCautionBg", "#FFF4CE");
-            SetBrush(resources, "WinCautionFg", "#6B3F00");
+            SetBrush(resources, "WinCaution", "#D97706");
+            SetBrush(resources, "WinCautionBg", "#FFFBEB");
+            SetBrush(resources, "WinCautionFg", "#92400E");
 
-            SetBrush(resources, "WinCritical", "#C42B1C");
-            SetBrush(resources, "WinCriticalBg", "#FDE7E9");
-            SetBrush(resources, "WinCriticalFg", "#8C1911");
+            SetBrush(resources, "WinCritical", "#DC2626");
+            SetBrush(resources, "WinCriticalBg", "#FEF2F2");
+            SetBrush(resources, "WinCriticalFg", "#991B1B");
 
-            SetBrush(resources, "WinTextPrimary", "#1A1A1A");
-            SetBrush(resources, "WinTextSecondary", "#5C5C5C");
+            SetBrush(resources, "WinTextPrimary", "#111111");
+            SetBrush(resources, "WinTextSecondary", "#5F6368");
         }
     }
 

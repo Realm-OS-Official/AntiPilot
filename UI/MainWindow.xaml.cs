@@ -121,7 +121,7 @@ public partial class MainWindow : Window
 
         var initSnap = _controller.GetSettingsSnapshot();
         var (ax, ay) = _controller.GetAiCursorPosition();
-        _aiCursorOverlay.UpdatePositionAndVisibility(ax, ay, initSnap.SeparateAiCursor, initSnap.State);
+        _aiCursorOverlay.UpdatePositionAndVisibility(ax, ay, initSnap.SeparateAiCursor && initSnap.State == ControlState.Armed, initSnap.State);
         ApplySettingsToUi(initSnap);
 
         // Live telemetry ticker (updates cursor & foreground window when window is visible)
@@ -231,6 +231,13 @@ public partial class MainWindow : Window
             ChkScreenshots.IsChecked = settings.AllowScreenshots;
             ChkWindows.IsChecked = settings.AllowWindowControl;
             ChkClickRipple.IsChecked = settings.ShowClickIndicator;
+
+            var (curAiX, curAiY) = _controller.GetAiCursorPosition();
+            _aiCursorOverlay.UpdatePositionAndVisibility(
+                curAiX,
+                curAiY,
+                settings.SeparateAiCursor && settings.State == ControlState.Armed,
+                settings.State);
 
             switch (settings.State)
             {
