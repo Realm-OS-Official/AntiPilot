@@ -81,6 +81,12 @@ AntiPilot.exe --uninstall
 
 ---
 
+## Community
+
+Join the **[AntiPilot Discord](https://discord.gg/Mq52d89nu9)** for setup help, demos, bug reports, and release updates.
+
+---
+
 ## License & Disclaimer
 
 Licensed under the [MIT License](LICENSE).
