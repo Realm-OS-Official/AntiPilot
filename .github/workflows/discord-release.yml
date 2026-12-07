@@ -1,25 +1,25 @@
-name: Announce Release on Discord
+name: Post Release to Discord
 
 on:
   release:
     types: [published]
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
-  announce:
-    if: ${{ github.event_name == 'workflow_dispatch' || (!github.event.release.draft && !github.event.release.prerelease) }}
+  notify-discord:
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: read
     steps:
-      - name: Post release notes to Discord
+      - name: Send release announcement to Discord
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
-          GH_TOKEN: ${{ github.token }}
-          EVENT_NAME: ${{ github.event_name }}
-          REPO: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          WEBSITE_URL: https://realm-os-official.github.io/AntiPilot-Website/
+          PLUGIN_URL: https://github.com/Realm-OS-Official/AntiPilot-Plugin
         run: |
           python3 - <<'PY'
           import json
@@ -30,88 +30,100 @@ jobs:
 
           webhook_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
           if not webhook_url:
-              print("Error: DISCORD_RELEASE_WEBHOOK secret is not configured.", file=sys.stderr)
+              print("ERROR: Missing DISCORD_RELEASE_WEBHOOK repository secret.", file=sys.stderr)
               sys.exit(1)
 
-          event_name = os.environ["EVENT_NAME"]
-          repo = os.environ["REPO"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          repo_url = f"https://github.com/{repo}"
+          website_url = os.environ["WEBSITE_URL"]
+          plugin_url = os.environ["PLUGIN_URL"]
 
+          event_name = os.environ.get("GITHUB_EVENT_NAME", "")
           if event_name == "release":
               with open(os.environ["GITHUB_EVENT_PATH"], "r", encoding="utf-8") as f:
-                  release = json.load(f)["release"]
+                  release = json.load(f).get("release", {})
           else:
               req = urllib.request.Request(
                   f"https://api.github.com/repos/{repo}/releases/latest",
                   headers={
-                      "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
                       "Accept": "application/vnd.github+json",
+                      "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
                       "User-Agent": "AntiPilot-Release-Notifier",
                   },
               )
               with urllib.request.urlopen(req, timeout=20) as resp:
                   release = json.loads(resp.read().decode("utf-8"))
 
-          tag = release.get("tag_name") or ""
-          title = (release.get("name") or f"AntiPilot {tag}").strip()
-          if len(title) > 250:
-              title = title[:247] + "..."
+          tag = release.get("tag_name") or "latest"
+          title = release.get("name") or f"AntiPilot {tag}"
+          release_url = release.get("html_url") or f"{repo_url}/releases"
+          body = (release.get("body") or "").strip()
+          published_at = release.get("published_at") or release.get("created_at")
 
-          release_url = release.get("html_url") or f"https://github.com/{repo}/releases"
-          body = (release.get("body") or "New release published.").strip()
+          max_desc = 3600
+          if len(body) > max_desc:
+              body = body[:max_desc].rstrip() + f"\n\n... *(read full notes on [GitHub]({release_url}))*"
+          if not body:
+              body = f"A new release (**{tag}**) is now available on GitHub."
 
-          max_body_len = 3500
-          if len(body) > max_body_len:
-              body = body[:max_body_len].rstrip() + f"\n\n... [Read full release notes]({release_url})"
-
-          assets_lines = []
+          asset_links = []
           for asset in release.get("assets", []):
               name = asset.get("name")
               dl = asset.get("browser_download_url")
-              if name and dl and name.endswith(".exe"):
-                  assets_lines.append(f"- [{name}]({dl})")
+              if name and dl:
+                  asset_links.append(f"[{name}]({dl})")
 
-          links_block = (
-              "\n\n**Direct Links**\n"
-              + ("\n".join(assets_lines) + "\n" if assets_lines else "")
-              + f"- [Release Notes]({release_url}) | [Website](https://realm-os-official.github.io/AntiPilot-Website/)"
+          downloads_value = (
+              " • ".join(asset_links)
+              if asset_links
+              else f"[Download from Releases]({release_url})"
           )
+          if len(downloads_value) > 1000:
+              downloads_value = f"[Download from GitHub Releases]({release_url})"
+
+          links_value = (
+              f"[Website]({website_url}) • "
+              f"[GitHub Repo]({repo_url}) • "
+              f"[Release Notes]({release_url}) • "
+              f"[Plugin]({plugin_url})"
+          )
+
+          embed = {
+              "title": title[:256],
+              "url": release_url,
+              "description": body,
+              "color": 0x3B82F6,
+              "fields": [
+                  {"name": "Downloads", "value": downloads_value, "inline": False},
+                  {"name": "Links", "value": links_value, "inline": False},
+              ],
+              "footer": {
+                  "text": "AntiPilot by Realm • Windows 10/11 (x64) • Google Antigravity"
+              },
+          }
+          if published_at:
+              embed["timestamp"] = published_at
 
           payload = {
               "username": "AntiPilot Releases",
-              "avatar_url": "https://realm-os-official.github.io/AntiPilot-Website/assets/favicon.svg",
-              "embeds": [
-                  {
-                      "author": {
-                          "name": f"Realm • {tag}" if tag else "Realm",
-                          "url": "https://realm-os-official.github.io/AntiPilot-Website/",
-                      },
-                      "title": title,
-                      "url": release_url,
-                      "description": body + links_block,
-                      "color": 2450411,
-                      "footer": {
-                          "text": "AntiPilot for Google Antigravity • MIT Licensed"
-                      },
-                      **({"timestamp": release["published_at"]} if release.get("published_at") else {}),
-                  }
-              ],
+              "embeds": [embed],
           }
 
           data = json.dumps(payload).encode("utf-8")
           post_req = urllib.request.Request(
               webhook_url,
               data=data,
+              method="POST",
               headers={
                   "Content-Type": "application/json",
                   "User-Agent": "AntiPilot-Release-Notifier",
               },
-              method="POST",
           )
           try:
               with urllib.request.urlopen(post_req, timeout=20) as resp:
-                  print(f"Posted release announcement to Discord (HTTP {resp.status}).")
-          except urllib.error.HTTPError as e:
-              err_body = e.read().decode("utf-8", errors="replace")
-              print(f"Discord webhook failed (HTTP {e.code}): {err_body}", file=sys.stderr)
+                  print(f"Discord webhook responded with HTTP {resp.status}")
+          except urllib.error.HTTPError as err:
+              err_body = err.read().decode("utf-8", errors="replace")
+              print(f"Discord webhook error {err.code}: {err_body}", file=sys.stderr)
               sys.exit(1)
           PY
