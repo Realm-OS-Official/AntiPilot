@@ -127,7 +127,7 @@ public static class InstallManager
 
         if (linkAntigravityPlugin)
         {
-            InstallAntigravityPlugin(installedExePath);
+            InstallAntigravityPlugin(installedExePath, out _);
         }
     }
 
