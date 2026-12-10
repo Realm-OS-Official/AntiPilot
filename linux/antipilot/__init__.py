@@ -1,0 +1,6 @@
+APP_NAME = "AntiPilot"
+APP_VERSION = "1.1.3"
+PUBLISHER = "Realm"
+GITHUB_REPO = "Realm-OS-Official/AntiPilot"
+PLUGIN_REPO = "https://github.com/Realm-OS-Official/AntiPilot-Plugin"
+ANTIGRAVITY_DOWNLOAD_URL = "https://antigravity.google/download/?os=linux"

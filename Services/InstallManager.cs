@@ -7,12 +7,19 @@ using Microsoft.Win32;
 
 namespace AntiPilot.Services;
 
+public sealed record AntigravityEnvironmentStatus(
+    bool AntigravityInstalled,
+    string? AntigravityPath,
+    bool PluginLinked,
+    string? PluginCommand,
+    string? ConfigPath);
+
 public static class InstallManager
 {
     public const string AppId = "AntiPilot";
     public const string DisplayName = "AntiPilot PC Control";
     public const string Publisher = "Realm";
-    public const string AppVersion = "1.1.2";
+    public const string AppVersion = "1.1.3";
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string UninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AntiPilot";
 
@@ -122,25 +129,119 @@ public static class InstallManager
         }
     }
 
-    public static bool UpdateAntigravityPluginMcpPath(string exePath)
+    public static AntigravityEnvironmentStatus DetectAntigravityEnvironment()
+    {
+        string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+        string[] candidatePaths =
+        {
+            Path.Combine(localAppData, "Programs", "Antigravity", "Antigravity.exe"),
+            Path.Combine(localAppData, "Programs", "Antigravity", "bin", "antigravity.cmd"),
+            Path.Combine(programFiles, "Antigravity", "Antigravity.exe"),
+            Path.Combine(userProfile, ".local", "bin", "antigravity"),
+            Path.Combine(userProfile, ".gemini", "antigravity")
+        };
+
+        string? foundPath = candidatePaths.FirstOrDefault(p => File.Exists(p) || Directory.Exists(p));
+        foundPath ??= FindInPath("antigravity") ?? FindInPath("agy");
+
+        string pluginMcpPath = Path.Combine(userProfile, ".gemini", "config", "plugins", "antipilot", "mcp_config.json");
+        string globalMcpPath = Path.Combine(userProfile, ".gemini", "config", "mcp_config.json");
+
+        string? linkedCmd = ReadMcpCommand(pluginMcpPath);
+        string? configPath = linkedCmd is not null ? pluginMcpPath : null;
+        if (linkedCmd is null)
+        {
+            linkedCmd = ReadMcpCommand(globalMcpPath);
+            if (linkedCmd is not null) configPath = globalMcpPath;
+        }
+
+        return new AntigravityEnvironmentStatus(
+            AntigravityInstalled: foundPath is not null,
+            AntigravityPath: foundPath,
+            PluginLinked: !string.IsNullOrWhiteSpace(linkedCmd),
+            PluginCommand: linkedCmd,
+            ConfigPath: configPath);
+    }
+
+    private static string? ReadMcpCommand(string configPath)
     {
         try
         {
-            string pluginMcpPath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                ".gemini", "config", "plugins", "antipilot", "mcp_config.json");
+            if (!File.Exists(configPath)) return null;
+            var root = JsonNode.Parse(File.ReadAllText(configPath));
+            return root?["mcpServers"]?["antipilot-pc"]?["command"]?.GetValue<string>();
+        }
+        catch
+        {
+            return null;
+        }
+    }
 
-            if (!File.Exists(pluginMcpPath))
+    private static string? FindInPath(string binaryName)
+    {
+        try
+        {
+            using var proc = Process.Start(new ProcessStartInfo
+            {
+                FileName = "where.exe",
+                Arguments = binaryName,
+                RedirectStandardOutput = true,
+                CreateNoWindow = true,
+                UseShellExecute = false
+            });
+            if (proc is null) return null;
+            string line = proc.StandardOutput.ReadLine() ?? "";
+            proc.WaitForExit(1500);
+            return proc.ExitCode == 0 && !string.IsNullOrWhiteSpace(line) ? line.Trim() : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public static bool UpdateAntigravityPluginMcpPath(string exePath, bool allowGlobalFallback = false)
+    {
+        try
+        {
+            string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            string pluginMcpPath = Path.Combine(userProfile, ".gemini", "config", "plugins", "antipilot", "mcp_config.json");
+
+            if (File.Exists(pluginMcpPath))
+            {
+                var root = JsonNode.Parse(File.ReadAllText(pluginMcpPath)) as JsonObject;
+                var servers = root?["mcpServers"] as JsonObject;
+                var server = servers?["antipilot-pc"] as JsonObject;
+                if (server is not null)
+                {
+                    server["command"] = exePath;
+                    File.WriteAllText(pluginMcpPath, root!.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+                    return true;
+                }
+            }
+
+            if (!allowGlobalFallback)
                 return false;
 
-            var root = JsonNode.Parse(File.ReadAllText(pluginMcpPath)) as JsonObject;
-            var servers = root?["mcpServers"] as JsonObject;
-            var server = servers?["antipilot-pc"] as JsonObject;
-            if (server is null)
-                return false;
-
-            server["command"] = exePath;
-            File.WriteAllText(pluginMcpPath, root!.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            string globalMcpPath = Path.Combine(userProfile, ".gemini", "config", "mcp_config.json");
+            Directory.CreateDirectory(Path.GetDirectoryName(globalMcpPath)!);
+            JsonObject gRoot = File.Exists(globalMcpPath)
+                ? (JsonNode.Parse(File.ReadAllText(globalMcpPath)) as JsonObject ?? new JsonObject())
+                : new JsonObject();
+            if (gRoot["mcpServers"] is not JsonObject gServers)
+            {
+                gServers = new JsonObject();
+                gRoot["mcpServers"] = gServers;
+            }
+            gServers["antipilot-pc"] = new JsonObject
+            {
+                ["command"] = exePath,
+                ["args"] = new JsonArray("--mcp")
+            };
+            File.WriteAllText(globalMcpPath, gRoot.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
             return true;
         }
         catch
@@ -149,22 +250,7 @@ public static class InstallManager
         }
     }
 
-    public static string? GetAntigravityConfiguredExePath()
-    {
-        try
-        {
-            string pluginMcpPath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                ".gemini", "config", "plugins", "antipilot", "mcp_config.json");
-            if (!File.Exists(pluginMcpPath)) return null;
-            var root = JsonNode.Parse(File.ReadAllText(pluginMcpPath));
-            return root?["mcpServers"]?["antipilot-pc"]?["command"]?.GetValue<string>();
-        }
-        catch
-        {
-            return null;
-        }
-    }
+    public static string? GetAntigravityConfiguredExePath() => DetectAntigravityEnvironment().PluginCommand;
 
     public static void PerformUninstall(bool silent)
     {

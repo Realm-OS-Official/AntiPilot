@@ -1,10 +1,10 @@
 # AntiPilot
 
-**Windows 11-style desktop control app & MCP host for Google Antigravity**, by **Realm**.
+**Desktop control app & MCP host for Google Antigravity (Windows & Debian/Ubuntu Linux)**, by **Realm**.
 
 > **Note:** AntiPilot is currently built **for Google Antigravity only**. Support for Claude Code and Cursor is not available yet.
 
-AntiPilot gives Google Antigravity DPI-aware screen capture, mouse, keyboard, and window control on Windows — backed by a native Windows 11 desktop host with a **Separate AI Cursor**, **Global Kill Switch**, **UIPI elevation support**, and an **auto-updating Windows installer**.
+AntiPilot gives Google Antigravity screen capture, mouse, keyboard, and window control on **Windows 10/11** and **Debian/Ubuntu/Zorin OS Linux** — backed by a **Separate AI Cursor**, **Global Kill Switch**, **Built-in Quick Start Guide**, **UIPI/UIAccess support on Windows**, and **Wayland Portal + X11 support on Linux**.
 
 ---
 
@@ -16,19 +16,31 @@ AntiPilot gives Google Antigravity DPI-aware screen capture, mouse, keyboard, an
 - **UIPI & Admin Support:** Detects elevated (Administrator) foreground windows instead of failing silently, and includes a **Restart as Administrator** option.
 - **Per-Monitor DPI Aware:** Uses `PerMonitorV2` DPI awareness so screenshot coordinates match `SendInput` / `SetCursorPos` 1:1 on scaled displays.
 - **Windows 11 Fluent UI:** Native Light & Dark modes, NavigationView sidebar, live telemetry, and filterable Activity Log.
+- **Built-in Quick Start Guide:** Automatically detects whether Google Antigravity and the `antipilot-pc` MCP bridge are installed, lets you link MCP in one click, or guides you through installing Antigravity.
+- **Start Menu & Taskbar Cursor Overlay (Windows):** When installed for **All users (Admin)** (`C:\Program Files\AntiPilot`), the installer embeds and signs a `uiAccess="true"` binary alongside a `HWND_TOPMOST` watchdog timer so the AI cursor and click ripple stay visible above the Windows Taskbar and Start Menu.
+- **Debian / Ubuntu / Zorin OS Support (`.deb`):** Native GTK4 + Libadwaita desktop app supporting Wayland (`xdg-desktop-portal` RemoteDesktop + ScreenCast + PipeWire) and X11 (`xdotool` / `wmctrl`), exposing the same 14 MCP tools over a local Unix socket.
 - **GitHub Auto-Updates:** Optional daily check against GitHub Releases (`releases/latest`); asks your permission before downloading and running `AntiPilotSetup.exe`.
 
 ---
 
 ## Installation (Recommended)
 
+### Windows 10 / 11 (x64)
 1. Download **`AntiPilotSetup.exe`** from the [Releases](../../releases) page.
 2. Run **`AntiPilotSetup.exe`** and choose:
    - **Just for me** (`%LOCALAPPDATA%\Programs\AntiPilot`)
-   - **All users (Admin)** (`C:\Program Files\AntiPilot`)
+   - **All users (Admin)** (`C:\Program Files\AntiPilot`) — installs the signed `uiAccess="true"` build so the AI cursor stays visible over the Taskbar & Start Menu.
 3. Optionally toggle Start Menu shortcut, Desktop shortcut, Windows sign-in tray launch, and **Connect Antigravity MCP plugin**.
 
 Running a newer `AntiPilotSetup.exe` automatically detects and updates your existing installation.
+
+### Debian / Ubuntu / Zorin OS (`.deb`)
+1. Download **`antipilot_1.1.3_amd64.deb`** (or **`antipilot-linux-amd64.deb`**) from the [Releases](../../releases) page.
+2. Install it with:
+   ```bash
+   sudo apt install ./antipilot_1.1.3_amd64.deb
+   ```
+3. Launch **AntiPilot** from your application menu (or run `antipilot`), open **Quick Start**, and click **Connect MCP**. On Wayland, approve the initial remote-desktop/screen prompt so AntiPilot can save your session token.
 
 ---
 
@@ -61,13 +73,20 @@ Running a newer `AntiPilotSetup.exe` automatically detects and updates your exis
 - Windows 10 / 11 (x64)
 - [.NET 10 SDK](https://dotnet.microsoft.com/) (`net10.0-windows`)
 
-### Publish App & Installer
-```powershell
-dotnet publish .\AntiPilot.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o .\dist
-dotnet publish .\Installer\AntiPilotSetup.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o .\dist
+### Build Linux `.deb` Package (Debian / Ubuntu / Zorin OS)
+```bash
+./linux/packaging/build-deb.sh
+sudo apt install ./dist/antipilot_1.1.3_amd64.deb
 ```
 
-This outputs `dist\AntiPilot.exe` and the standalone `dist\AntiPilotSetup.exe` (with `AntiPilot.exe` embedded).
+### Publish Windows App & Installer (`.NET 10 SDK` on Windows)
+```powershell
+dotnet publish .\AntiPilot.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o .\dist
+dotnet publish .\AntiPilot.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:UiAccessBuild=true -o .\dist\uiaccess
+dotnet publish .\Installer\AntiPilotSetup.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o .\dist
+```
+
+This outputs `dist\AntiPilot.exe` and the standalone `dist\AntiPilotSetup.exe` (with both standard and `uiAccess="true"` executables embedded).
 
 ---
 

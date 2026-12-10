@@ -1,0 +1,4 @@
+#!/bin/bash
+set -e
+export PYTHONPATH="/usr/share/antipilot${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m antipilot "$@"

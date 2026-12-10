@@ -43,6 +43,11 @@ public sealed class ClickOverlayForm : Form
             }
             else
             {
+                Win32.SetWindowPos(
+                    Handle,
+                    Win32.HWND_TOPMOST,
+                    0, 0, 0, 0,
+                    Win32.SWP_NOMOVE | Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE);
                 Invalidate();
             }
         };
@@ -55,7 +60,7 @@ public sealed class ClickOverlayForm : Form
         get
         {
             var cp = base.CreateParams;
-            cp.ExStyle |= Win32.WS_EX_TRANSPARENT | Win32.WS_EX_NOACTIVATE | Win32.WS_EX_TOOLWINDOW;
+            cp.ExStyle |= Win32.WS_EX_TOPMOST | Win32.WS_EX_TRANSPARENT | Win32.WS_EX_NOACTIVATE | Win32.WS_EX_TOOLWINDOW;
             return cp;
         }
     }
@@ -63,6 +68,11 @@ public sealed class ClickOverlayForm : Form
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        Win32.SetWindowPos(
+            Handle,
+            Win32.HWND_TOPMOST,
+            0, 0, 0, 0,
+            Win32.SWP_NOMOVE | Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE);
         _timer.Start();
     }
 

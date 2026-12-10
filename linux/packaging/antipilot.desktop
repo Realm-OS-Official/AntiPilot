@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=AntiPilot
+GenericName=AI Desktop Control
+Comment=Local MCP desktop control host and Antigravity companion
+Exec=/usr/bin/antipilot
+Icon=antipilot
+Terminal=false
+Categories=Utility;Development;
+Keywords=AI;MCP;Antigravity;Automation;
+StartupNotify=true
+StartupWMClass=dev.realm.AntiPilot

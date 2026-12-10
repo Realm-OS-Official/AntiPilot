@@ -11,7 +11,8 @@
     <ApplicationIcon>Assets\AntiPilot.ico</ApplicationIcon>
     <AssemblyName>AntiPilot</AssemblyName>
     <RootNamespace>AntiPilot</RootNamespace>
-    <Version>1.1.2</Version>
+    <Version>1.1.3</Version>
+    <ApplicationManifest Condition="'$(UiAccessBuild)' == 'true'">App.uiaccess.manifest</ApplicationManifest>
     <Authors>Realm</Authors>
     <Company>Realm</Company>
     <Copyright>Copyright © 2026 Realm</Copyright>
@@ -23,6 +24,7 @@
     <Compile Remove="Installer\**" />
     <Page Remove="Installer\**" />
     <None Remove="Installer\**" />
+    <None Remove="linux\**" />
     <Resource Include="Assets\AntiPilot.ico" />
   </ItemGroup>
 

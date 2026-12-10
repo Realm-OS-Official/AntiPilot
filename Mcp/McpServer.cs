@@ -92,7 +92,7 @@ public static class McpServer
                         ["serverInfo"] = new JsonObject
                         {
                             ["name"] = "antipilot",
-                            ["version"] = "1.0.0"
+                            ["version"] = InstallManager.AppVersion
                         }
                     });
                 }

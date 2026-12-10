@@ -113,6 +113,11 @@
                                      Tag="&#xE80F;"
                                      IsChecked="True"
                                      Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavGuide"
+                                     Style="{StaticResource Win11NavItem}"
+                                     Content="Quick Start"
+                                     Tag="&#xE897;"
+                                     Checked="Nav_Checked"/>
                         <RadioButton x:Name="NavActivity"
                                      Style="{StaticResource Win11NavItem}"
                                      Content="Activity Log"
@@ -131,7 +136,7 @@
                     </StackPanel>
 
                     <StackPanel DockPanel.Dock="Bottom" Margin="10,0">
-                        <TextBlock Text="AntiPilot v1.1.2 • by Realm"
+                        <TextBlock Text="AntiPilot v1.1.3 • by Realm"
                                    FontSize="11"
                                    Foreground="{DynamicResource WinTextSecondary}"
                                    Margin="8,0,0,8"/>
@@ -503,7 +508,7 @@
                                 Padding="18,16">
                             <StackPanel>
                                 <TextBlock Text="GitHub Auto-Updates" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,4"/>
-                                <TextBlock x:Name="TxtUpdateStatus" Text="Version 1.1.2  •  Updates from github.com/Realm-OS-Official/AntiPilot" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <TextBlock x:Name="TxtUpdateStatus" Text="Version 1.1.3  •  Updates from github.com/Realm-OS-Official/AntiPilot" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                                 <CheckBox x:Name="ChkDailyUpdates" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,12" Checked="ChkDailyUpdates_Changed" Unchecked="ChkDailyUpdates_Changed">
                                     <StackPanel>
@@ -518,6 +523,111 @@
                                             Content="Check for Updates"
                                             Click="BtnCheckUpdates_Click"/>
                                 </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- PAGE 5: QUICK START & ANTIGRAVITY GUIDE -->
+                <ScrollViewer x:Name="PageGuide" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,14">
+                            <Button DockPanel.Dock="Right"
+                                    Style="{StaticResource Win11SecondaryButton}"
+                                    Content="Re-check Setup"
+                                    Click="BtnRecheckGuide_Click"/>
+                            <StackPanel>
+                                <TextBlock Text="Quick Start Guide" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}"/>
+                                <TextBlock Text="Automatic Google Antigravity check, plugin setup, and usage walkthrough" FontSize="12.5" Foreground="{DynamicResource WinTextSecondary}"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- Step 1: Antigravity Detection -->
+                        <Border Background="{DynamicResource WinCardBg}"
+                                BorderBrush="{DynamicResource WinBorder}"
+                                BorderThickness="1"
+                                CornerRadius="14"
+                                Padding="18,16"
+                                Margin="0,0,0,12">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Border x:Name="GuideAgyBadge" DockPanel.Dock="Right" Background="{DynamicResource WinCautionBg}" CornerRadius="10" Padding="10,3">
+                                        <TextBlock x:Name="GuideAgyBadgeText" Text="Checking..." FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WinCautionFg}"/>
+                                    </Border>
+                                    <TextBlock Text="1. Install Google Antigravity" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}"/>
+                                </DockPanel>
+                                <TextBlock x:Name="TxtGuideAgyDetail"
+                                           Text="AntiPilot bridges Google Antigravity to your Windows desktop."
+                                           FontSize="12.5"
+                                           Foreground="{DynamicResource WinTextSecondary}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,12"/>
+                                <WrapPanel>
+                                    <Button x:Name="BtnDownloadAntigravity"
+                                            Style="{StaticResource Win11AccentButton}"
+                                            Content="Download Google Antigravity"
+                                            Margin="0,0,8,0"
+                                            Click="BtnDownloadAntigravity_Click"/>
+                                    <Button Style="{StaticResource Win11SecondaryButton}"
+                                            Content="Check Again"
+                                            Click="BtnRecheckGuide_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Step 2: Plugin & MCP Linking -->
+                        <Border Background="{DynamicResource WinCardBg}"
+                                BorderBrush="{DynamicResource WinBorder}"
+                                BorderThickness="1"
+                                CornerRadius="14"
+                                Padding="18,16"
+                                Margin="0,0,0,12">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Border x:Name="GuidePluginBadge" DockPanel.Dock="Right" Background="{DynamicResource WinCautionBg}" CornerRadius="10" Padding="10,3">
+                                        <TextBlock x:Name="GuidePluginBadgeText" Text="Checking..." FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WinCautionFg}"/>
+                                    </Border>
+                                    <TextBlock Text="2. Connect AntiPilot Plugin (antipilot-pc)" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}"/>
+                                </DockPanel>
+                                <TextBlock x:Name="TxtGuidePluginDetail"
+                                           Text="Install the plugin in Antigravity or link the MCP server directly so /pc-control works in every chat."
+                                           FontSize="12.5"
+                                           Foreground="{DynamicResource WinTextSecondary}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,12"/>
+                                <WrapPanel>
+                                    <Button Style="{StaticResource Win11AccentButton}"
+                                            Content="Link MCP to Antigravity"
+                                            Margin="0,0,8,0"
+                                            Click="BtnGuideLinkMcp_Click"/>
+                                    <Button Style="{StaticResource Win11SecondaryButton}"
+                                            Content="Copy Plugin Install CLI"
+                                            Margin="0,0,8,0"
+                                            Click="BtnCopyPluginCmd_Click"/>
+                                    <Button Style="{StaticResource Win11SecondaryButton}"
+                                            Content="Open Plugin Repo"
+                                            Click="BtnOpenPluginRepo_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Step 3: How to Use AntiPilot -->
+                        <Border Background="{DynamicResource WinCardBg}"
+                                BorderBrush="{DynamicResource WinBorder}"
+                                BorderThickness="1"
+                                CornerRadius="14"
+                                Padding="18,16"
+                                Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="3. How to Use AntiPilot" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,10"/>
+                                <TextBlock Text="• Keep AntiPilot open (or minimized in the tray) in the ARMED state with the permissions you want enabled." FontSize="12.5" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Text="• Open Google Antigravity and type /pc-control followed by a task—for example: &quot;/pc-control Open Notepad and write a quick note&quot;." FontSize="12.5" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Text="• Keep Separate AI Cursor enabled so your real mouse stays untouched while the AI pointer acts. Install as All Users for UIAccess above the Start Menu." FontSize="12.5" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Text="• Press Ctrl + Shift + F12 (or Ctrl + Alt + Pause) at any moment to immediately trigger Emergency Stop—the AI cursor hides automatically whenever paused or stopped." FontSize="12.5" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <Button Style="{StaticResource Win11AccentButton}"
+                                        HorizontalAlignment="Left"
+                                        Content="Go to Control Dashboard"
+                                        Click="BtnGoToControl_Click"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>

@@ -78,10 +78,10 @@ public partial class SetupWindow : Window
 
             TxtProgressStatus.Text = $"Installing files to {installDir}...";
             InstallProgressBar.Value = 50;
-            await Task.Run(() =>
+            bool uiAccessEnabled = await Task.Run(() =>
             {
                 Directory.CreateDirectory(installDir);
-                ExtractEmbeddedExe(_installedExePath);
+                return InstallTargetExecutable(_installedExePath, allUsers);
             });
 
             TxtProgressStatus.Text = "Creating shortcuts and registering Windows app...";
@@ -98,6 +98,9 @@ public partial class SetupWindow : Window
             InstallProgressBar.Value = 100;
             TxtInstalledSummary.Text =
                 $"Installed to {installDir}\n" +
+                (uiAccessEnabled
+                    ? "UIAccess enabled (cursor renders above Taskbar & Start Menu).\n"
+                    : "") +
                 "Registered in Start Menu & Windows Installed Apps (Add/Remove Programs).";
 
             StepProgress.Visibility = Visibility.Collapsed;
@@ -122,7 +125,7 @@ public partial class SetupWindow : Window
 
         StopRunningAntiPilot();
         Directory.CreateDirectory(installDir);
-        ExtractEmbeddedExe(exePath);
+        InstallTargetExecutable(exePath, allUsers);
         InstallManager.RegisterInstalledApp(
             installDir,
             exePath,
@@ -157,13 +160,73 @@ public partial class SetupWindow : Window
         }
     }
 
-    private static void ExtractEmbeddedExe(string destinationPath)
+    private static bool InstallTargetExecutable(string destinationPath, bool allUsers)
     {
         var asm = Assembly.GetExecutingAssembly();
-        using Stream? stream = asm.GetManifestResourceStream("AntiPilot.exe")
-            ?? throw new InvalidOperationException("Embedded AntiPilot.exe payload not found.");
+        if (allUsers && IsElevated() && asm.GetManifestResourceInfo("AntiPilot.UIAccess.exe") is not null)
+        {
+            ExtractResourceToFile(asm, "AntiPilot.UIAccess.exe", destinationPath);
+            if (TrySignUiAccessExecutable(destinationPath))
+            {
+                return true;
+            }
+        }
+
+        ExtractResourceToFile(asm, "AntiPilot.exe", destinationPath);
+        return false;
+    }
+
+    private static void ExtractResourceToFile(Assembly asm, string logicalName, string destinationPath)
+    {
+        using Stream? stream = asm.GetManifestResourceStream(logicalName)
+            ?? throw new InvalidOperationException($"Embedded {logicalName} payload not found.");
         using var fs = File.Create(destinationPath);
         stream.CopyTo(fs);
+    }
+
+    private static bool TrySignUiAccessExecutable(string exePath)
+    {
+        try
+        {
+            string escaped = exePath.Replace("'", "''");
+            string script = $@"
+$ErrorActionPreference = 'Stop'
+$subject = 'CN=AntiPilot Local UIAccess'
+$cert = Get-ChildItem Cert:\LocalMachine\My | Where-Object {{ $_.Subject -eq $subject -and $_.HasPrivateKey }} | Select-Object -First 1
+if (-not $cert) {{
+  $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject $subject -CertStoreLocation 'Cert:\LocalMachine\My' -NotAfter (Get-Date).AddYears(5)
+}}
+$rootStore = New-Object System.Security.Cryptography.X509Certificates.X509Store('Root', 'LocalMachine')
+$rootStore.Open('ReadWrite')
+try {{
+  $exists = $rootStore.Certificates.Find('FindByThumbprint', $cert.Thumbprint, $false)
+  if ($exists.Count -eq 0) {{
+    $pub = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($cert.Export([System.Security.Cryptography.X509Certificates.X509ContentType]::Cert))
+    $rootStore.Add($pub)
+  }}
+}} finally {{
+  $rootStore.Close()
+}}
+$sig = Set-AuthenticodeSignature -FilePath '{escaped}' -Certificate $cert -HashAlgorithm SHA256
+if ($sig.Status -ne 'Valid') {{ exit 2 }}
+";
+            byte[] bytes = System.Text.Encoding.Unicode.GetBytes(script);
+            string b64 = Convert.ToBase64String(bytes);
+            using var proc = Process.Start(new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {b64}",
+                CreateNoWindow = true,
+                UseShellExecute = false
+            });
+            if (proc is null) return false;
+            proc.WaitForExit(20000);
+            return proc.ExitCode == 0;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private void RelaunchElevated(bool allUsers, bool startMenu, bool desktop, bool autoStart, bool linkPlugin)

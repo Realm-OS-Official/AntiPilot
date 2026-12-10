@@ -100,16 +100,42 @@ public partial class MainWindow : Window
             BtnRestartAdmin.IsEnabled = false;
         }
 
+        var ui = UiSettingsService.Load();
+        if (!ui.IsDark)
+        {
+            ThemeManager.ApplyTheme(WpfApplication.Current.Resources, false);
+        }
+
         _suppressUiEvents = true;
         ChkAutoStart.IsChecked = InstallManager.IsAutoStartEnabled();
         ChkDarkMode.IsChecked = ThemeManager.IsDark;
+        ThemeIcon.Text = ThemeManager.IsDark ? "\uE706" : "\uE708";
         var upd = UpdateService.LoadSettings();
         ChkDailyUpdates.IsChecked = upd.CheckDaily;
         TxtUpdateStatus.Text = $"Version {InstallManager.AppVersion}  •  Updates from github.com/{UpdateService.DefaultGitHubRepo}";
         _suppressUiEvents = false;
 
+        _controller.UpdateSettings(s =>
+        {
+            s.SeparateAiCursor = ui.SeparateAiCursor;
+            s.AllowMouse = ui.AllowMouse;
+            s.AllowKeyboard = ui.AllowKeyboard;
+            s.AllowScreenshots = ui.AllowScreenshots;
+            s.AllowWindowControl = ui.AllowWindowControl;
+            s.ShowClickIndicator = ui.ShowClickIndicator;
+        });
+
         RefreshInstallInfo();
         RefreshSystemPage();
+        RefreshGuidePage();
+
+        var envStatus = InstallManager.DetectAntigravityEnvironment();
+        if (!ui.OnboardingSeen || !envStatus.AntigravityInstalled || !envStatus.PluginLinked)
+        {
+            NavGuide.IsChecked = true;
+            ui.OnboardingSeen = true;
+            UiSettingsService.Save(ui);
+        }
 
         // Hook Controller Events
         _controller.ActionLogged += OnActionLogged;
@@ -440,14 +466,97 @@ public partial class MainWindow : Window
 
     private void Nav_Checked(object sender, RoutedEventArgs e)
     {
-        if (PageControl is null) return;
+        if (PageControl is null || PageGuide is null) return;
         PageControl.Visibility = NavControl.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PageGuide.Visibility = NavGuide.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         PageActivity.Visibility = NavActivity.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         PageSystem.Visibility = NavSystem.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         PageSettings.Visibility = NavSettings.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
 
+        if (NavGuide.IsChecked == true) RefreshGuidePage();
         if (NavSystem.IsChecked == true) RefreshSystemPage();
         if (NavSettings.IsChecked == true) RefreshInstallInfo();
+    }
+
+    private void RefreshGuidePage()
+    {
+        var env = InstallManager.DetectAntigravityEnvironment();
+
+        if (env.AntigravityInstalled)
+        {
+            GuideAgyBadge.SetResourceReference(Border.BackgroundProperty, "WinSuccessBg");
+            GuideAgyBadgeText.SetResourceReference(TextBlock.ForegroundProperty, "WinSuccessFg");
+            GuideAgyBadgeText.Text = "Installed";
+            TxtGuideAgyDetail.Text = $"Google Antigravity detected at: {env.AntigravityPath}";
+            BtnDownloadAntigravity.Content = "Open Antigravity Download Page";
+        }
+        else
+        {
+            GuideAgyBadge.SetResourceReference(Border.BackgroundProperty, "WinCautionBg");
+            GuideAgyBadgeText.SetResourceReference(TextBlock.ForegroundProperty, "WinCautionFg");
+            GuideAgyBadgeText.Text = "Not Installed";
+            TxtGuideAgyDetail.Text = "Google Antigravity was not found on this PC yet. Download and sign in to Antigravity first, then click Check Again.";
+            BtnDownloadAntigravity.Content = "Download Google Antigravity";
+        }
+
+        if (env.PluginLinked)
+        {
+            GuidePluginBadge.SetResourceReference(Border.BackgroundProperty, "WinSuccessBg");
+            GuidePluginBadgeText.SetResourceReference(TextBlock.ForegroundProperty, "WinSuccessFg");
+            GuidePluginBadgeText.Text = "Linked";
+            TxtGuidePluginDetail.Text = $"MCP server antipilot-pc is linked in {env.ConfigPath} ({env.PluginCommand}).";
+        }
+        else
+        {
+            GuidePluginBadge.SetResourceReference(Border.BackgroundProperty, "WinCautionBg");
+            GuidePluginBadgeText.SetResourceReference(TextBlock.ForegroundProperty, "WinCautionFg");
+            GuidePluginBadgeText.Text = "Not Linked";
+            TxtGuidePluginDetail.Text = "Click Link MCP to Antigravity for instant setup, or install AntiPilot-Plugin in Antigravity with: agy plugin install https://github.com/Realm-OS-Official/AntiPilot-Plugin";
+        }
+    }
+
+    private void BtnRecheckGuide_Click(object sender, RoutedEventArgs e) => RefreshGuidePage();
+
+    private void BtnDownloadAntigravity_Click(object sender, RoutedEventArgs e)
+    {
+        Process.Start(new ProcessStartInfo { FileName = "https://antigravity.google/download", UseShellExecute = true });
+    }
+
+    private void BtnGuideLinkMcp_Click(object sender, RoutedEventArgs e)
+    {
+        string? exe = Environment.ProcessPath;
+        if (!string.IsNullOrWhiteSpace(exe) && InstallManager.UpdateAntigravityPluginMcpPath(exe, allowGlobalFallback: true))
+        {
+            RefreshGuidePage();
+            RefreshInstallInfo();
+            System.Windows.MessageBox.Show(this, $"Linked Antigravity antipilot-pc MCP server to:\n{exe}",
+                "AntiPilot Quick Start", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
+    private void BtnCopyPluginCmd_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            System.Windows.Clipboard.SetText("agy plugin install https://github.com/Realm-OS-Official/AntiPilot-Plugin");
+            System.Windows.MessageBox.Show(this, "Copied plugin install command to clipboard.",
+                "AntiPilot Quick Start", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch { }
+    }
+
+    private void BtnOpenPluginRepo_Click(object sender, RoutedEventArgs e)
+    {
+        Process.Start(new ProcessStartInfo { FileName = "https://github.com/Realm-OS-Official/AntiPilot-Plugin", UseShellExecute = true });
+    }
+
+    private void BtnGoToControl_Click(object sender, RoutedEventArgs e) => NavControl.IsChecked = true;
+
+    private static void PersistUiPreferences(Action<UiSettings> update)
+    {
+        var ui = UiSettingsService.Load();
+        update(ui);
+        UiSettingsService.Save(ui);
     }
 
     private void Permission_Changed(object sender, RoutedEventArgs e)
@@ -462,6 +571,15 @@ public partial class MainWindow : Window
             s.AllowScreenshots = ChkScreenshots.IsChecked == true;
             s.AllowWindowControl = ChkWindows.IsChecked == true;
             s.ShowClickIndicator = ChkClickRipple.IsChecked == true;
+        });
+        PersistUiPreferences(ui =>
+        {
+            ui.SeparateAiCursor = ChkSeparateCursor.IsChecked == true;
+            ui.AllowMouse = ChkMouse.IsChecked == true;
+            ui.AllowKeyboard = ChkKeyboard.IsChecked == true;
+            ui.AllowScreenshots = ChkScreenshots.IsChecked == true;
+            ui.AllowWindowControl = ChkWindows.IsChecked == true;
+            ui.ShowClickIndicator = ChkClickRipple.IsChecked == true;
         });
     }
 
@@ -496,6 +614,7 @@ public partial class MainWindow : Window
         _suppressUiEvents = true;
         ChkDarkMode.IsChecked = nextDark;
         _suppressUiEvents = false;
+        PersistUiPreferences(ui => ui.IsDark = nextDark);
     }
 
     private void ChkDarkMode_Changed(object sender, RoutedEventArgs e)
@@ -504,6 +623,7 @@ public partial class MainWindow : Window
         bool nextDark = ChkDarkMode.IsChecked == true;
         ThemeManager.ApplyTheme(WpfApplication.Current.Resources, nextDark);
         ThemeIcon.Text = nextDark ? "\uE706" : "\uE708";
+        PersistUiPreferences(ui => ui.IsDark = nextDark);
     }
 
     private void ChkAutoStart_Changed(object sender, RoutedEventArgs e)
@@ -515,9 +635,10 @@ public partial class MainWindow : Window
     private void BtnRelinkMcp_Click(object sender, RoutedEventArgs e)
     {
         string? exe = Environment.ProcessPath;
-        if (!string.IsNullOrWhiteSpace(exe) && InstallManager.UpdateAntigravityPluginMcpPath(exe))
+        if (!string.IsNullOrWhiteSpace(exe) && InstallManager.UpdateAntigravityPluginMcpPath(exe, allowGlobalFallback: true))
         {
             RefreshInstallInfo();
+            RefreshGuidePage();
             System.Windows.MessageBox.Show(this, $"Linked Antigravity antipilot-pc MCP server to:\n{exe}",
                 "AntiPilot", MessageBoxButton.OK, MessageBoxImage.Information);
         }

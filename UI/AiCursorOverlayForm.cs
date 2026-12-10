@@ -3,6 +3,7 @@ using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using AntiPilot.Models;
 using AntiPilot.Native;
+using Timer = System.Windows.Forms.Timer;
 
 namespace AntiPilot.UI;
 
@@ -11,6 +12,7 @@ public sealed class AiCursorOverlayForm : Form
     private const int TipOffsetX = 4;
     private const int TipOffsetY = 4;
 
+    private readonly Timer _topmostWatchdog;
     private ControlState _state = ControlState.Armed;
 
     public AiCursorOverlayForm()
@@ -23,6 +25,16 @@ public sealed class AiCursorOverlayForm : Form
         TransparencyKey = Color.Magenta;
         Size = new Size(76, 42);
         DoubleBuffered = true;
+
+        // Periodically re-assert HWND_TOPMOST so clicking the taskbar or opening shell UI doesn't bury the pointer
+        _topmostWatchdog = new Timer { Interval = 200 };
+        _topmostWatchdog.Tick += (_, _) =>
+        {
+            if (Visible && IsHandleCreated && _state == ControlState.Armed)
+            {
+                ReassertTopmost();
+            }
+        };
     }
 
     protected override bool ShowWithoutActivation => true;
@@ -32,7 +44,7 @@ public sealed class AiCursorOverlayForm : Form
         get
         {
             var cp = base.CreateParams;
-            cp.ExStyle |= Win32.WS_EX_TRANSPARENT | Win32.WS_EX_LAYERED | Win32.WS_EX_NOACTIVATE | Win32.WS_EX_TOOLWINDOW;
+            cp.ExStyle |= Win32.WS_EX_TOPMOST | Win32.WS_EX_TRANSPARENT | Win32.WS_EX_LAYERED | Win32.WS_EX_NOACTIVATE | Win32.WS_EX_TOOLWINDOW;
             return cp;
         }
     }
@@ -49,6 +61,7 @@ public sealed class AiCursorOverlayForm : Form
         bool shouldShow = visible && state == ControlState.Armed;
         if (!shouldShow)
         {
+            _topmostWatchdog.Stop();
             if (Visible) Hide();
             return;
         }
@@ -73,6 +86,24 @@ public sealed class AiCursorOverlayForm : Form
         {
             Show();
         }
+        ReassertTopmost();
+        if (!_topmostWatchdog.Enabled)
+        {
+            _topmostWatchdog.Start();
+        }
+    }
+
+    private void ReassertTopmost()
+    {
+        if (!IsHandleCreated) return;
+        Win32.SetWindowPos(
+            Handle,
+            Win32.HWND_TOPMOST,
+            0,
+            0,
+            0,
+            0,
+            Win32.SWP_NOMOVE | Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE);
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -116,6 +147,16 @@ public sealed class AiCursorOverlayForm : Form
         using var textBrush = new SolidBrush(accent);
         using var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
         e.Graphics.DrawString("AI", font, textBrush, pillRect, sf);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _topmostWatchdog.Stop();
+            _topmostWatchdog.Dispose();
+        }
+        base.Dispose(disposing);
     }
 
     private static GraphicsPath RoundedRect(RectangleF r, float radius)
