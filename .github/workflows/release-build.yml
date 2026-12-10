@@ -9,7 +9,7 @@ on:
       tag:
         description: 'Release tag (e.g. v1.1.3)'
         required: true
-        default: 'v1.1.3'
+        default: 'v1.1.4'
       release_notes:
         description: 'Optional release notes markdown'
         required: false
@@ -72,7 +72,7 @@ jobs:
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
           VER="${TAG#v}"
           if [ -z "$VER" ] || [ "$VER" = "main" ]; then
-            VER="1.1.3"
+            VER="1.1.4"
           fi
           echo "version=$VER" >> "$GITHUB_OUTPUT"
 
@@ -110,15 +110,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          TITLE="AntiPilot ${TAG} — Windows UIAccess Cursor, Quick Start & Debian Linux"
+          TITLE="AntiPilot ${TAG} — Windows/Linux UI Parity, 1-Click Plugin & APT Repo"
           BODY="${{ github.event.inputs.release_notes }}"
           if [ -z "$BODY" ]; then
             BODY="$(cat <<'NOTES'
           ### What's New
-          - **Windows Start Menu & Taskbar AI Cursor Fix:** Added a `HWND_TOPMOST` watchdog timer plus a signed `uiAccess="true"` executable option when installing for **All users (Admin)** (`C:\Program Files\AntiPilot`) so the AI cursor and click ripple sit reliably above the Windows Taskbar and Start Menu.
-          - **Built-in Quick Start Guide:** Automatically detects whether Google Antigravity and the `antipilot-pc` MCP bridge are installed, lets you download Antigravity, link MCP in one click, and follow step-by-step usage tips.
-          - **Debian / Ubuntu / Zorin OS Support (`.deb`):** Native GTK4 + Libadwaita desktop app and 14-tool local MCP server supporting Wayland (`xdg-desktop-portal` RemoteDesktop + ScreenCast + PipeWire) and X11 (`xdotool` / `wmctrl`).
-          - **Settings Persistence & Synced MCP Version:** UI theme and permission toggles now persist cleanly, and MCP `serverInfo.version` stays synced with the release version.
+          - **Matching Linux & Windows UI:** Linux GTK4/Libadwaita app now mirrors the exact Windows Antigravity Obsidian Dark & Crisp Light interface, frameless titlebar, left blue-pill navigation rail, two-column permissions/telemetry layout, segmented activity log filters, and settings cards.
+          - **Single-Click Antigravity Plugin Installer:** Click **Install Plugin to Antigravity** once to install the complete `/pc-control` skill, global rule, icon, and `antipilot-pc` MCP configuration automatically.
+          - **Official Signed APT Repository:** Install and update natively on Debian / Ubuntu / Zorin OS via `curl -fsSL https://realm-os-official.github.io/AntiPilot-Website/install.sh | sudo bash` followed by `sudo apt install antipilot`.
 
           *Independent open-source project by Realm — not affiliated with Google.*
           NOTES

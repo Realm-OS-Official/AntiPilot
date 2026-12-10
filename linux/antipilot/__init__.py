@@ -1,5 +1,5 @@
 APP_NAME = "AntiPilot"
-APP_VERSION = "1.1.3"
+APP_VERSION = "1.1.4"
 PUBLISHER = "Realm"
 GITHUB_REPO = "Realm-OS-Official/AntiPilot"
 PLUGIN_REPO = "https://github.com/Realm-OS-Official/AntiPilot-Plugin"

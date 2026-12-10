@@ -499,19 +499,26 @@ public partial class MainWindow : Window
             BtnDownloadAntigravity.Content = "Download Google Antigravity";
         }
 
-        if (env.PluginLinked)
+        if (env.PluginInstalled && env.PluginLinked)
         {
             GuidePluginBadge.SetResourceReference(Border.BackgroundProperty, "WinSuccessBg");
             GuidePluginBadgeText.SetResourceReference(TextBlock.ForegroundProperty, "WinSuccessFg");
-            GuidePluginBadgeText.Text = "Linked";
-            TxtGuidePluginDetail.Text = $"MCP server antipilot-pc is linked in {env.ConfigPath} ({env.PluginCommand}).";
+            GuidePluginBadgeText.Text = "Plugin Installed";
+            TxtGuidePluginDetail.Text = $"AntiPilot-Plugin and MCP antipilot-pc are installed in {env.PluginDir} ({env.PluginCommand}).";
+        }
+        else if (env.PluginLinked)
+        {
+            GuidePluginBadge.SetResourceReference(Border.BackgroundProperty, "WinCautionBg");
+            GuidePluginBadgeText.SetResourceReference(TextBlock.ForegroundProperty, "WinCautionFg");
+            GuidePluginBadgeText.Text = "MCP Only";
+            TxtGuidePluginDetail.Text = $"MCP is linked ({env.ConfigPath}), but the /pc-control plugin bundle is not installed yet. Click Install Plugin to Antigravity for one-click setup.";
         }
         else
         {
             GuidePluginBadge.SetResourceReference(Border.BackgroundProperty, "WinCautionBg");
             GuidePluginBadgeText.SetResourceReference(TextBlock.ForegroundProperty, "WinCautionFg");
-            GuidePluginBadgeText.Text = "Not Linked";
-            TxtGuidePluginDetail.Text = "Click Link MCP to Antigravity for instant setup, or install AntiPilot-Plugin in Antigravity with: agy plugin install https://github.com/Realm-OS-Official/AntiPilot-Plugin";
+            GuidePluginBadgeText.Text = "Not Installed";
+            TxtGuidePluginDetail.Text = "Click Install Plugin to Antigravity for instant one-click setup (/pc-control skill, global rule, and antipilot-pc MCP).";
         }
     }
 
@@ -525,11 +532,11 @@ public partial class MainWindow : Window
     private void BtnGuideLinkMcp_Click(object sender, RoutedEventArgs e)
     {
         string? exe = Environment.ProcessPath;
-        if (!string.IsNullOrWhiteSpace(exe) && InstallManager.UpdateAntigravityPluginMcpPath(exe, allowGlobalFallback: true))
+        if (!string.IsNullOrWhiteSpace(exe) && InstallManager.InstallAntigravityPlugin(exe, out string target))
         {
             RefreshGuidePage();
             RefreshInstallInfo();
-            System.Windows.MessageBox.Show(this, $"Linked Antigravity antipilot-pc MCP server to:\n{exe}",
+            System.Windows.MessageBox.Show(this, $"Installed AntiPilot plugin & MCP server into Antigravity:\n{target}\n\nExecutable: {exe}",
                 "AntiPilot Quick Start", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
@@ -635,16 +642,16 @@ public partial class MainWindow : Window
     private void BtnRelinkMcp_Click(object sender, RoutedEventArgs e)
     {
         string? exe = Environment.ProcessPath;
-        if (!string.IsNullOrWhiteSpace(exe) && InstallManager.UpdateAntigravityPluginMcpPath(exe, allowGlobalFallback: true))
+        if (!string.IsNullOrWhiteSpace(exe) && InstallManager.InstallAntigravityPlugin(exe, out string target))
         {
             RefreshInstallInfo();
             RefreshGuidePage();
-            System.Windows.MessageBox.Show(this, $"Linked Antigravity antipilot-pc MCP server to:\n{exe}",
+            System.Windows.MessageBox.Show(this, $"Installed AntiPilot plugin & MCP server into:\n{target}",
                 "AntiPilot", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         else
         {
-            System.Windows.MessageBox.Show(this, "Could not locate ~/.gemini/config/plugins/antipilot/mcp_config.json.",
+            System.Windows.MessageBox.Show(this, "Could not install AntiPilot plugin into ~/.gemini/config/plugins/antipilot.",
                 "AntiPilot", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }

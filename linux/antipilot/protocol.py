@@ -80,8 +80,10 @@ class AntigravityEnvStatus:
     antigravity_installed: bool
     antigravity_path: str | None
     plugin_linked: bool
+    plugin_installed: bool
     plugin_command: str | None
     config_path: str | None
+    plugin_dir: str | None
 
 
 def detect_antigravity_environment() -> AntigravityEnvStatus:
@@ -102,7 +104,9 @@ def detect_antigravity_environment() -> AntigravityEnvStatus:
     if not found:
         found = shutil.which("antigravity") or shutil.which("agy")
 
-    plugin_cfg = home / ".gemini" / "config" / "plugins" / "antipilot" / "mcp_config.json"
+    plugin_dir = home / ".gemini" / "config" / "plugins" / "antipilot"
+    plugin_installed = (plugin_dir / "plugin.json").exists() and (plugin_dir / "skills" / "pc-control" / "SKILL.md").exists()
+    plugin_cfg = plugin_dir / "mcp_config.json"
     global_cfg = home / ".gemini" / "config" / "mcp_config.json"
 
     linked_cmd = _read_mcp_command(plugin_cfg)
@@ -116,8 +120,10 @@ def detect_antigravity_environment() -> AntigravityEnvStatus:
         antigravity_installed=found is not None,
         antigravity_path=found,
         plugin_linked=bool(linked_cmd),
+        plugin_installed=plugin_installed,
         plugin_command=linked_cmd,
         config_path=cfg_path,
+        plugin_dir=str(plugin_dir) if plugin_installed else None,
     )
 
 
@@ -137,6 +143,119 @@ def get_linux_launch_command() -> list[str]:
     if installed.exists():
         return [str(installed), "--mcp"]
     return [sys.executable, "-m", "antipilot", "--mcp"]
+
+
+def install_antigravity_plugin() -> tuple[bool, str]:
+    """Install the complete AntiPilot Antigravity plugin (~/.gemini/config/plugins/antipilot) in one click."""
+    home = Path.home()
+    plugin_dir = home / ".gemini" / "config" / "plugins" / "antipilot"
+    cmd_parts = get_linux_launch_command()
+    command = cmd_parts[0]
+    args = cmd_parts[1:]
+
+    try:
+        (plugin_dir / "skills" / "pc-control").mkdir(parents=True, exist_ok=True)
+        (plugin_dir / "rules").mkdir(parents=True, exist_ok=True)
+        (plugin_dir / "assets").mkdir(parents=True, exist_ok=True)
+
+        manifest = {
+            "name": "antipilot",
+            "displayName": "AntiPilot PC Control",
+            "version": APP_VERSION,
+            "author": {"name": "Realm"},
+            "homepage": "https://github.com/Realm-OS-Official/AntiPilot",
+            "repository": "https://github.com/Realm-OS-Official/AntiPilot-Plugin",
+            "description": "Desktop mouse, keyboard, window, and screenshot control for Google Antigravity, by Realm.",
+            "logo": "assets/logo.svg",
+            "suggestedPrompts": [
+                "Take a screenshot of my desktop and tell me what windows are open",
+                "Open a text editor, type a quick checklist, and save it",
+                "Help me navigate and click through an app on my screen",
+            ],
+        }
+        (plugin_dir / "plugin.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+        mcp_doc = {
+            "mcpServers": {
+                "antipilot-pc": {
+                    "command": command,
+                    "args": args,
+                }
+            }
+        }
+        (plugin_dir / "mcp_config.json").write_text(json.dumps(mcp_doc, indent=2), encoding="utf-8")
+
+        (plugin_dir / "assets" / "logo.svg").write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">\n'
+            '  <rect x="10" y="10" width="108" height="108" rx="26" fill="#0F172A" stroke="#38BDF8" stroke-width="4"/>\n'
+            '  <path d="M40 30 L40 90 L55 75 L69 99 L79 93 L65 69 L86 66 Z" fill="#F8FAFC" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>\n'
+            '  <circle cx="92" cy="36" r="11" fill="#22C55E"/>\n'
+            '</svg>\n',
+            encoding="utf-8",
+        )
+
+        (plugin_dir / "rules" / "AGENTS.md").write_text(
+            "# AntiPilot PC Control (Global Plugin)\n\n"
+            "You have desktop mouse, keyboard, window, and screenshot control via the `antipilot-pc` MCP server "
+            "(`pc_screenshot`, `pc_get_state`, `pc_mouse_*`, `pc_type_text`, `pc_key_press`, `pc_hotkey`, "
+            "`pc_list_windows`, `pc_focus_window`, `pc_wait`).\n\n"
+            "- When the user asks you to control their PC, click on-screen UI, type into desktop apps, switch windows, "
+            "or take a desktop screenshot, read and follow the `pc-control` skill.\n"
+            "- Always observe first with `pc_screenshot` (or `pc_get_state`) before clicking, and verify with a follow-up `pc_screenshot`.\n"
+            "- If AntiPilot reports `Paused` or `EmergencyStopped`, stop immediately and ask the user to resume in AntiPilot.\n",
+            encoding="utf-8",
+        )
+
+        (plugin_dir / "skills" / "pc-control" / "SKILL.md").write_text(
+            "---\n"
+            "name: pc-control\n"
+            "description: >-\n"
+            "  Control the user's desktop mouse, keyboard, and windows visually using the AntiPilot MCP tools.\n"
+            "  Use when the user asks you to click, type, drag, scroll, switch windows, or operate desktop applications.\n"
+            "---\n\n"
+            "# AntiPilot PC Control\n\n"
+            "Use the `antipilot-pc` MCP tools (`pc_screenshot`, `pc_get_state`, `pc_mouse_*`, `pc_type_text`, "
+            "`pc_key_press`, `pc_hotkey`, `pc_list_windows`, `pc_focus_window`, `pc_wait`) to operate the desktop.\n\n"
+            "## Workflow\n\n"
+            "1. **Observe first**: Call `pc_screenshot` (default `target: \"primary\"`, `drawCursor: true`) or `pc_get_state` before clicking.\n"
+            "2. **Focus & Act**: Prefer `pc_focus_window` or `pc_hotkey` when faster; use `pc_mouse_click` and `pc_type_text` cleanly.\n"
+            "3. **Verify**: Call `pc_wait` if needed and take a follow-up `pc_screenshot` after UI state changes.\n",
+            encoding="utf-8",
+        )
+        return True, str(plugin_dir)
+    except Exception as exc:
+        return False, str(exc)
+
+
+def is_autostart_enabled() -> bool:
+    autostart_dir = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "autostart"
+    return (autostart_dir / "antipilot.desktop").exists()
+
+
+def set_autostart(enabled: bool) -> bool:
+    autostart_dir = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "autostart"
+    desktop_file = autostart_dir / "antipilot.desktop"
+    try:
+        if not enabled:
+            if desktop_file.exists():
+                desktop_file.unlink()
+            return True
+        autostart_dir.mkdir(parents=True, exist_ok=True)
+        exec_cmd = "/usr/bin/antipilot --tray" if Path("/usr/bin/antipilot").exists() else f"{sys.executable} -m antipilot --tray"
+        desktop_file.write_text(
+            "[Desktop Entry]\n"
+            "Type=Application\n"
+            "Name=AntiPilot\n"
+            "Comment=Start AntiPilot minimized to background\n"
+            f"Exec={exec_cmd}\n"
+            "Icon=antipilot\n"
+            "Terminal=false\n"
+            "X-GNOME-Autostart-enabled=true\n",
+            encoding="utf-8",
+        )
+        return True
+    except Exception:
+        return False
 
 
 def link_antigravity_mcp(allow_global_fallback: bool = True) -> tuple[bool, str]:

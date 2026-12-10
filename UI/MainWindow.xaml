@@ -136,7 +136,7 @@
                     </StackPanel>
 
                     <StackPanel DockPanel.Dock="Bottom" Margin="10,0">
-                        <TextBlock Text="AntiPilot v1.1.3 • by Realm"
+                        <TextBlock Text="AntiPilot v1.1.4 • by Realm"
                                    FontSize="11"
                                    Foreground="{DynamicResource WinTextSecondary}"
                                    Margin="8,0,0,8"/>
@@ -490,7 +490,7 @@
 
                                 <WrapPanel>
                                     <Button Style="{StaticResource Win11AccentButton}"
-                                            Content="Link Antigravity Plugin"
+                                            Content="Install Plugin to Antigravity"
                                             Margin="0,0,8,0"
                                             Click="BtnRelinkMcp_Click"/>
                                     <Button x:Name="BtnUninstall"
@@ -508,7 +508,7 @@
                                 Padding="18,16">
                             <StackPanel>
                                 <TextBlock Text="GitHub Auto-Updates" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,4"/>
-                                <TextBlock x:Name="TxtUpdateStatus" Text="Version 1.1.3  •  Updates from github.com/Realm-OS-Official/AntiPilot" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <TextBlock x:Name="TxtUpdateStatus" Text="Version 1.1.4  •  Updates from github.com/Realm-OS-Official/AntiPilot" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                                 <CheckBox x:Name="ChkDailyUpdates" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,12" Checked="ChkDailyUpdates_Changed" Unchecked="ChkDailyUpdates_Changed">
                                     <StackPanel>
@@ -597,13 +597,9 @@
                                            Margin="0,0,0,12"/>
                                 <WrapPanel>
                                     <Button Style="{StaticResource Win11AccentButton}"
-                                            Content="Link MCP to Antigravity"
+                                            Content="Install Plugin to Antigravity"
                                             Margin="0,0,8,0"
                                             Click="BtnGuideLinkMcp_Click"/>
-                                    <Button Style="{StaticResource Win11SecondaryButton}"
-                                            Content="Copy Plugin Install CLI"
-                                            Margin="0,0,8,0"
-                                            Click="BtnCopyPluginCmd_Click"/>
                                     <Button Style="{StaticResource Win11SecondaryButton}"
                                             Content="Open Plugin Repo"
                                             Click="BtnOpenPluginRepo_Click"/>

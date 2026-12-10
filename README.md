@@ -16,7 +16,7 @@ AntiPilot gives Google Antigravity screen capture, mouse, keyboard, and window c
 - **UIPI & Admin Support:** Detects elevated (Administrator) foreground windows instead of failing silently, and includes a **Restart as Administrator** option.
 - **Per-Monitor DPI Aware:** Uses `PerMonitorV2` DPI awareness so screenshot coordinates match `SendInput` / `SetCursorPos` 1:1 on scaled displays.
 - **Windows 11 Fluent UI:** Native Light & Dark modes, NavigationView sidebar, live telemetry, and filterable Activity Log.
-- **Built-in Quick Start Guide:** Automatically detects whether Google Antigravity and the `antipilot-pc` MCP bridge are installed, lets you link MCP in one click, or guides you through installing Antigravity.
+- **Built-in Quick Start & One-Click Plugin Installer:** Automatically detects Google Antigravity and lets you install `AntiPilot-Plugin` (`/pc-control` skill, global rule, and `antipilot-pc` MCP) with a single button click.
 - **Start Menu & Taskbar Cursor Overlay (Windows):** When installed for **All users (Admin)** (`C:\Program Files\AntiPilot`), the installer embeds and signs a `uiAccess="true"` binary alongside a `HWND_TOPMOST` watchdog timer so the AI cursor and click ripple stay visible above the Windows Taskbar and Start Menu.
 - **Debian / Ubuntu / Zorin OS Support (`.deb`):** Native GTK4 + Libadwaita desktop app supporting Wayland (`xdg-desktop-portal` RemoteDesktop + ScreenCast + PipeWire) and X11 (`xdotool` / `wmctrl`), exposing the same 14 MCP tools over a local Unix socket.
 - **GitHub Auto-Updates:** Optional daily check against GitHub Releases (`releases/latest`); asks your permission before downloading and running `AntiPilotSetup.exe`.
@@ -34,13 +34,17 @@ AntiPilot gives Google Antigravity screen capture, mouse, keyboard, and window c
 
 Running a newer `AntiPilotSetup.exe` automatically detects and updates your existing installation.
 
-### Debian / Ubuntu / Zorin OS (`.deb`)
-1. Download **`antipilot_1.1.3_amd64.deb`** (or **`antipilot-linux-amd64.deb`**) from the [Releases](../../releases) page.
-2. Install it with:
+### Debian / Ubuntu / Zorin OS (`apt` Repository or `.deb`)
+1. Add the official signed AntiPilot APT repository and install with one command:
    ```bash
-   sudo apt install ./antipilot_1.1.3_amd64.deb
+   curl -fsSL https://realm-os-official.github.io/AntiPilot-Website/install.sh | sudo bash
    ```
-3. Launch **AntiPilot** from your application menu (or run `antipilot`), open **Quick Start**, and click **Connect MCP**. On Wayland, approve the initial remote-desktop/screen prompt so AntiPilot can save your session token.
+   After adding the repository, future updates install natively with:
+   ```bash
+   sudo apt update && sudo apt install antipilot
+   ```
+   *(Or download `antipilot_1.1.4_amd64.deb` directly from [Releases](../../releases) and run `sudo apt install ./antipilot_1.1.4_amd64.deb`.)*
+2. Launch **AntiPilot** from your application menu (or run `antipilot`), open **Quick Start**, and click **Install Plugin to Antigravity**. On Wayland, approve the initial remote-desktop/screen prompt so AntiPilot can save your session token.
 
 ---
 
@@ -76,7 +80,7 @@ Running a newer `AntiPilotSetup.exe` automatically detects and updates your exis
 ### Build Linux `.deb` Package (Debian / Ubuntu / Zorin OS)
 ```bash
 ./linux/packaging/build-deb.sh
-sudo apt install ./dist/antipilot_1.1.3_amd64.deb
+sudo apt install ./dist/antipilot_1.1.4_amd64.deb
 ```
 
 ### Publish Windows App & Installer (`.NET 10 SDK` on Windows)
