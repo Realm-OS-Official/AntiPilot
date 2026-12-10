@@ -9,7 +9,7 @@ on:
       tag:
         description: 'Release tag (e.g. v1.1.3)'
         required: true
-        default: 'v1.1.4'
+        default: 'v1.1.5'
       release_notes:
         description: 'Optional release notes markdown'
         required: false
@@ -72,7 +72,7 @@ jobs:
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
           VER="${TAG#v}"
           if [ -z "$VER" ] || [ "$VER" = "main" ]; then
-            VER="1.1.4"
+            VER="1.1.5"
           fi
           echo "version=$VER" >> "$GITHUB_OUTPUT"
 
@@ -84,6 +84,42 @@ jobs:
           cp "dist/antipilot_${{ steps.ver.outputs.version }}_amd64.deb" "dist/antipilot-linux-amd64.deb"
           dpkg-deb -I "dist/antipilot_${{ steps.ver.outputs.version }}_amd64.deb"
 
+      - name: Build signed APT repository bundle
+        env:
+          APT_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        run: |
+          if [ -z "${APT_KEY:-}" ]; then
+            echo "APT_GPG_PRIVATE_KEY not configured; skipping APT repo signing."
+            exit 0
+          fi
+          sudo apt-get update && sudo apt-get install -y dpkg-dev apt-utils
+          mkdir -p apt-out/pool/main/a/antipilot apt-out/dists/stable/main/binary-amd64
+          cp "dist/antipilot_${{ steps.ver.outputs.version }}_amd64.deb" apt-out/pool/main/a/antipilot/
+          cd apt-out
+          dpkg-scanpackages --arch amd64 pool/ > dists/stable/main/binary-amd64/Packages
+          gzip -k -9 -f dists/stable/main/binary-amd64/Packages
+          cat > /tmp/apt.conf <<'CONF'
+          APT::FTPArchive::Release {
+            Origin "AntiPilot";
+            Label "AntiPilot";
+            Suite "stable";
+            Codename "stable";
+            Architectures "amd64";
+            Components "main";
+            Description "Official AntiPilot APT Repository by Realm";
+          };
+          CONF
+          apt-ftparchive -c /tmp/apt.conf release dists/stable > dists/stable/Release
+          GPG_HOME="$(mktemp -d)"
+          chmod 700 "$GPG_HOME"
+          printf '%s\n' "$APT_KEY" | GNUPGHOME="$GPG_HOME" gpg --batch --import
+          KEY_ID="$(GNUPGHOME="$GPG_HOME" gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')"
+          GNUPGHOME="$GPG_HOME" gpg --batch --yes --default-key "$KEY_ID" -abs -o dists/stable/Release.gpg dists/stable/Release
+          GNUPGHOME="$GPG_HOME" gpg --batch --yes --default-key "$KEY_ID" --clearsign -o dists/stable/InRelease dists/stable/Release
+          GNUPGHOME="$GPG_HOME" gpg --export "$KEY_ID" > antipilot.gpg
+          GNUPGHOME="$GPG_HOME" gpg --armor --export "$KEY_ID" > antipilot-archive-keyring.asc
+          rm -rf "$GPG_HOME"
+
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -91,6 +127,13 @@ jobs:
           path: |
             dist/antipilot_*.deb
             dist/antipilot-linux-amd64.deb
+
+      - name: Upload APT repo artifact
+        if: ${{ hashFiles('apt-out/dists/stable/InRelease') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: apt-repo
+          path: apt-out/
 
   publish-release:
     needs: [build-windows, build-linux]
@@ -102,6 +145,7 @@ jobs:
       - name: Download built artifacts
         uses: actions/download-artifact@v4
         with:
+          pattern: '*-dist'
           path: release-assets
           merge-multiple: true
 
@@ -110,14 +154,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          TITLE="AntiPilot ${TAG} — Windows/Linux UI Parity, 1-Click Plugin & APT Repo"
+          TITLE="AntiPilot ${TAG} — Linux MCP Capture/Input Fixes & UI Parity"
           BODY="${{ github.event.inputs.release_notes }}"
           if [ -z "$BODY" ]; then
             BODY="$(cat <<'NOTES'
           ### What's New
-          - **Matching Linux & Windows UI:** Linux GTK4/Libadwaita app now mirrors the exact Windows Antigravity Obsidian Dark & Crisp Light interface, frameless titlebar, left blue-pill navigation rail, two-column permissions/telemetry layout, segmented activity log filters, and settings cards.
-          - **Single-Click Antigravity Plugin Installer:** Click **Install Plugin to Antigravity** once to install the complete `/pc-control` skill, global rule, icon, and `antipilot-pc` MCP configuration automatically.
-          - **Official Signed APT Repository:** Install and update natively on Debian / Ubuntu / Zorin OS via `curl -fsSL https://realm-os-official.github.io/AntiPilot-Website/install.sh | sudo bash` followed by `sudo apt install antipilot`.
+          - **Linux MCP Fixes (`v1.1.5`):** Implemented `capture_screenshot` with Cairo cursor/grid overlays, `mouse_move`/`mouse_down`/`mouse_up` IPC alignment, `mouse_scroll` / `type_text` `press_enter`, `pc_wait` support, and graceful `pc_focus_window` handling on Wayland.
+          - **Matching Linux & Windows UI + 1-Click Plugin:** Native GTK4 interface matching the Windows layout, with single-click `Install Plugin to Antigravity`.
+          - **Signed APT Repository:** Update natively with `sudo apt update && sudo apt install antipilot`.
 
           *Independent open-source project by Realm — not affiliated with Google.*
           NOTES

@@ -133,6 +133,7 @@ def build_tool_definitions() -> list[dict[str, Any]]:
                 "properties": {
                     "text": {"type": "string"},
                     "interval_ms": {"type": "integer"},
+                    "press_enter": {"type": "boolean", "description": "Press Enter after typing."},
                 },
                 "required": ["text"],
             },

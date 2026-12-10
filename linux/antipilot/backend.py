@@ -16,10 +16,11 @@ from typing import Any
 import gi
 
 gi.require_version("Gdk", "4.0")
+gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("Gio", "2.0")
 gi.require_version("GLib", "2.0")
 gi.require_version("Gst", "1.0")
-from gi.repository import Gdk, Gio, GLib, Gst  # noqa: E402
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gst  # noqa: E402
 
 Gst.init(None)
 
@@ -368,9 +369,11 @@ class WaylandPortalSession:
             pipe.set_state(Gst.State.NULL)
             if msg and msg.type == Gst.MessageType.ERROR:
                 err, _ = msg.parse_error()
+                self.ready = False
                 raise RuntimeError(f"PipeWire capture failed: {err}")
             data = Path(tmp_path).read_bytes()
             if len(data) < 64:
+                self.ready = False
                 raise RuntimeError("Empty screenshot frame returned from PipeWire.")
             return data
         finally:
@@ -520,6 +523,100 @@ class LinuxDesktopBackend:
             except OSError:
                 pass
 
+    def capture_screenshot(
+        self,
+        draw_cursor: bool = True,
+        draw_grid: bool = False,
+        max_width: int | None = None,
+    ) -> dict[str, Any]:
+        """Capture desktop PNG, optionally overlay cursor/grid, and return base64 + geometry."""
+        raw_b64 = self.screenshot_base64()
+        png_bytes = base64.b64decode(raw_b64)
+
+        loader = GdkPixbuf.PixbufLoader.new_with_type("png")
+        loader.write(png_bytes)
+        loader.close()
+        pb = loader.get_pixbuf()
+        if pb is None:
+            raise RuntimeError("Failed to decode captured PNG frame.")
+
+        orig_w = pb.get_width()
+        orig_h = pb.get_height()
+
+        if draw_cursor or draw_grid:
+            try:
+                import cairo
+
+                surface = cairo.ImageSurface.create_from_png(self._bytes_io_or_tmp(png_bytes))
+                ctx = cairo.Context(surface)
+                if draw_grid:
+                    ctx.set_source_rgba(0.23, 0.51, 0.96, 0.38)
+                    ctx.set_line_width(1.0)
+                    for gx in range(200, orig_w, 200):
+                        ctx.move_to(gx, 0)
+                        ctx.line_to(gx, orig_h)
+                    for gy in range(200, orig_h, 200):
+                        ctx.move_to(0, gy)
+                        ctx.line_to(orig_w, gy)
+                    ctx.stroke()
+                if draw_cursor:
+                    cx, cy = self.get_cursor_pos()
+                    if 0 <= cx < orig_w and 0 <= cy < orig_h:
+                        ctx.set_source_rgba(0.13, 0.77, 0.37, 0.95)
+                        ctx.set_line_width(2.5)
+                        ctx.arc(cx, cy, 12, 0, 6.283185)
+                        ctx.stroke()
+                        ctx.move_to(cx - 18, cy)
+                        ctx.line_to(cx + 18, cy)
+                        ctx.move_to(cx, cy - 18)
+                        ctx.line_to(cx, cy + 18)
+                        ctx.stroke()
+                import io
+
+                buf = io.BytesIO()
+                surface.write_to_png(buf)
+                png_bytes = buf.getvalue()
+                raw_b64 = base64.b64encode(png_bytes).decode("ascii")
+            except Exception:
+                pass
+
+        out_w, out_h = orig_w, orig_h
+        if max_width and max_width > 0 and orig_w > max_width:
+            loader2 = GdkPixbuf.PixbufLoader.new_with_type("png")
+            loader2.write(png_bytes)
+            loader2.close()
+            pb2 = loader2.get_pixbuf()
+            if pb2 is not None:
+                out_w = int(max_width)
+                out_h = max(1, int(round(orig_h * (out_w / orig_w))))
+                scaled = pb2.scale_simple(out_w, out_h, GdkPixbuf.InterpType.BILINEAR)
+                if scaled is not None:
+                    ok, out_bytes = scaled.save_to_bufferv("png", [], [])
+                    if ok:
+                        raw_b64 = base64.b64encode(out_bytes).decode("ascii")
+
+        mons = get_monitors_metadata()
+        primary = mons[0] if mons else None
+        return {
+            "imageBase64": raw_b64,
+            "meta": {
+                "Width": out_w,
+                "Height": out_h,
+                "NativeWidth": orig_w,
+                "NativeHeight": orig_h,
+                "OriginX": 0,
+                "OriginY": 0,
+                "Scale": primary.scale if primary else 1.0,
+                "Backend": self.session_type,
+            },
+        }
+
+    @staticmethod
+    def _bytes_io_or_tmp(data: bytes) -> Any:
+        import io
+
+        return io.BytesIO(data)
+
     def move_mouse(self, x: int, y: int) -> tuple[int, int]:
         self.ai_x, self.ai_y = int(x), int(y)
         if self.portal is not None:
@@ -637,10 +734,15 @@ class LinuxDesktopBackend:
 
     def focus_window(self, hwnd: Any = None, title: str | None = None) -> dict[str, Any]:
         if shutil.which("wmctrl"):
-            if hwnd is not None:
-                subprocess.run(["wmctrl", "-ia", str(hwnd)], check=True, timeout=3)
-                return {"focused": True, "hwnd": str(hwnd)}
-            if title:
-                subprocess.run(["wmctrl", "-a", title], check=True, timeout=3)
-                return {"focused": True, "title": title}
-        return {"focused": False, "note": "Native Wayland compositor restricts cross-app window focusing unless XWayland."}
+            try:
+                if hwnd is not None:
+                    res = subprocess.run(["wmctrl", "-ia", str(hwnd)], timeout=3)
+                    if res.returncode == 0:
+                        return {"focused": True, "hwnd": str(hwnd)}
+                if title:
+                    res = subprocess.run(["wmctrl", "-a", title], timeout=3)
+                    if res.returncode == 0:
+                        return {"focused": True, "title": title}
+            except Exception:
+                pass
+        return {"focused": False, "note": "No matching X11/XWayland window found (native Wayland isolates windows)."}

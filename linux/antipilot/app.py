@@ -532,18 +532,24 @@ class AntiPilotController:
             }
 
         try:
+            if action == "wait":
+                ms = max(1, min(30000, int(params.get("ms", 500))))
+                time.sleep(ms / 1000.0)
+                self.add_log(action, f"{ms}ms", True)
+                return {"ok": True, "data": {"waited_ms": ms}}
+
             if action == "screenshot":
                 if not snap.allow_screenshots:
                     self.add_log(action, "Screen Capture disabled", False)
                     return {"ok": False, "error": "Screen Capture is disabled in AntiPilot."}
                 res = self.backend.capture_screenshot(
-                    target=str(params.get("target", "primary")),
-                    region=params.get("region"),
-                    draw_cursor=bool(params.get("drawCursor", True)),
-                    draw_grid=bool(params.get("drawGrid", False)),
+                    draw_cursor=bool(params.get("include_cursor", params.get("drawCursor", True))),
+                    draw_grid=bool(params.get("draw_grid", params.get("drawGrid", False))),
+                    max_width=int(params["max_width"]) if params.get("max_width") is not None else None,
                 )
-                self.add_log(action, f"{res['Width']}x{res['Height']} ({res['Backend']})", True)
-                return {"ok": True, "data": res}
+                meta = res["meta"]
+                self.add_log(action, f"{meta['Width']}x{meta['Height']} ({meta['Backend']})", True)
+                return {"ok": True, "imageBase64": res["imageBase64"], "data": meta}
 
             if action in ("mouse_move", "mouse_click", "mouse_down", "mouse_up", "mouse_drag", "mouse_scroll"):
                 if not snap.allow_mouse:
@@ -551,44 +557,50 @@ class AntiPilotController:
                     return {"ok": False, "error": "Mouse Control is disabled in AntiPilot."}
                 if action == "mouse_move":
                     x, y = int(params["x"]), int(params["y"])
-                    self.ai_cursor_x, self.ai_cursor_y = x, y
-                    self.backend.mouse_move(x, y)
+                    self.ai_cursor_x, self.ai_cursor_y = self.backend.move_mouse(x, y)
                     self.add_log(action, f"({x}, {y})", True)
-                    return {"ok": True, "data": {"x": x, "y": y}}
+                    return {"ok": True, "data": {"x": self.ai_cursor_x, "y": self.ai_cursor_y}}
                 if action == "mouse_click":
-                    x, y = int(params["x"]), int(params["y"])
-                    self.ai_cursor_x, self.ai_cursor_y = x, y
-                    btn = str(params.get("button", "left"))
-                    clicks = int(params.get("clicks", 1))
-                    self.backend.mouse_click(x, y, btn, clicks)
-                    self.add_log(action, f"{btn} x{clicks} @ ({x}, {y})", True)
-                    return {"ok": True, "data": {"x": x, "y": y}}
-                if action == "mouse_down":
-                    x, y = int(params["x"]), int(params["y"])
-                    self.ai_cursor_x, self.ai_cursor_y = x, y
-                    self.backend.mouse_down(x, y, str(params.get("button", "left")))
-                    self.add_log(action, f"({x}, {y})", True)
-                    return {"ok": True, "data": {"x": x, "y": y}}
-                if action == "mouse_up":
-                    x, y = int(params["x"]), int(params["y"])
-                    self.ai_cursor_x, self.ai_cursor_y = x, y
-                    self.backend.mouse_up(x, y, str(params.get("button", "left")))
-                    self.add_log(action, f"({x}, {y})", True)
-                    return {"ok": True, "data": {"x": x, "y": y}}
-                if action == "mouse_drag":
-                    sx, sy = int(params["startX"]), int(params["startY"])
-                    ex, ey = int(params["endX"]), int(params["endY"])
-                    self.ai_cursor_x, self.ai_cursor_y = ex, ey
-                    self.backend.mouse_drag(sx, sy, ex, ey, str(params.get("button", "left")), int(params.get("durationMs", 250)))
-                    self.add_log(action, f"({sx},{sy}) -> ({ex},{ey})", True)
-                    return {"ok": True, "data": {"endX": ex, "endY": ey}}
-                if action == "mouse_scroll":
-                    delta = int(params.get("delta", 3))
                     x = int(params["x"]) if params.get("x") is not None else None
                     y = int(params["y"]) if params.get("y") is not None else None
-                    self.backend.mouse_scroll(delta, x, y)
-                    self.add_log(action, f"delta={delta}", True)
-                    return {"ok": True, "data": {"delta": delta}}
+                    btn = str(params.get("button", "left"))
+                    clicks = int(params.get("clicks", 1))
+                    ax, ay = self.backend.mouse_click(x, y, btn, clicks)
+                    self.ai_cursor_x, self.ai_cursor_y = ax, ay
+                    self.add_log(action, f"{btn} x{clicks} @ ({ax}, {ay})", True)
+                    return {"ok": True, "data": {"x": ax, "y": ay}}
+                if action == "mouse_down":
+                    x = int(params["x"]) if params.get("x") is not None else None
+                    y = int(params["y"]) if params.get("y") is not None else None
+                    ax, ay = self.backend.mouse_button(x, y, str(params.get("button", "left")), True)
+                    self.ai_cursor_x, self.ai_cursor_y = ax, ay
+                    self.add_log(action, f"({ax}, {ay})", True)
+                    return {"ok": True, "data": {"x": ax, "y": ay}}
+                if action == "mouse_up":
+                    x = int(params["x"]) if params.get("x") is not None else None
+                    y = int(params["y"]) if params.get("y") is not None else None
+                    ax, ay = self.backend.mouse_button(x, y, str(params.get("button", "left")), False)
+                    self.ai_cursor_x, self.ai_cursor_y = ax, ay
+                    self.add_log(action, f"({ax}, {ay})", True)
+                    return {"ok": True, "data": {"x": ax, "y": ay}}
+                if action == "mouse_drag":
+                    sx = int(params["start_x"] if "start_x" in params else params["startX"])
+                    sy = int(params["start_y"] if "start_y" in params else params["startY"])
+                    ex = int(params["end_x"] if "end_x" in params else params["endX"])
+                    ey = int(params["end_y"] if "end_y" in params else params["endY"])
+                    dur = int(params.get("duration_ms", params.get("durationMs", 250)))
+                    ax, ay = self.backend.mouse_drag(sx, sy, ex, ey, str(params.get("button", "left")), dur)
+                    self.ai_cursor_x, self.ai_cursor_y = ax, ay
+                    self.add_log(action, f"({sx},{sy}) -> ({ex},{ey})", True)
+                    return {"ok": True, "data": {"endX": ax, "endY": ay}}
+                if action == "mouse_scroll":
+                    dy = int(params.get("delta_y", params.get("delta", 0)))
+                    dx = int(params.get("delta_x", 0))
+                    x = int(params["x"]) if params.get("x") is not None else None
+                    y = int(params["y"]) if params.get("y") is not None else None
+                    self.backend.mouse_scroll(dx, dy, x, y)
+                    self.add_log(action, f"dx={dx}, dy={dy}", True)
+                    return {"ok": True, "data": {"delta_x": dx, "delta_y": dy}}
 
             if action in ("type_text", "key_press", "hotkey"):
                 if not snap.allow_keyboard:
@@ -596,9 +608,13 @@ class AntiPilotController:
                     return {"ok": False, "error": "Keyboard Input is disabled in AntiPilot."}
                 if action == "type_text":
                     txt = str(params.get("text", ""))
-                    self.backend.type_text(txt, bool(params.get("pressEnter", False)))
-                    self.add_log(action, f"{len(txt)} chars", True)
-                    return {"ok": True, "data": {"typed_chars": len(txt)}}
+                    interval_ms = int(params.get("interval_ms", 0))
+                    press_enter = bool(params.get("press_enter", params.get("pressEnter", False)))
+                    self.backend.type_text(txt, interval_ms=interval_ms)
+                    if press_enter:
+                        self.backend.key_press("enter", 1)
+                    self.add_log(action, f"{len(txt)} chars" + (" + Enter" if press_enter else ""), True)
+                    return {"ok": True, "data": {"typed_chars": len(txt), "pressed_enter": press_enter}}
                 if action == "key_press":
                     key = str(params["key"])
                     presses = int(params.get("presses", 1))
@@ -1510,7 +1526,7 @@ class AntiPilotWindow(Adw.ApplicationWindow):
         self.lbl_cursor.set_label(f"{x}, {y}")
         self.lbl_ai_cursor.set_label(f"{self.controller.ai_cursor_x}, {self.controller.ai_cursor_y}")
         mons = get_monitors_metadata()
-        primary = next((m for m in mons if m.primary), mons[0] if mons else None)
+        primary = mons[0] if mons else None
         if primary:
             self.lbl_live_display.set_label(f"{primary.width} × {primary.height} @ {int(round(primary.scale * 100))}%")
         return True

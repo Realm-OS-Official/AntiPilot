@@ -136,7 +136,7 @@
                     </StackPanel>
 
                     <StackPanel DockPanel.Dock="Bottom" Margin="10,0">
-                        <TextBlock Text="AntiPilot v1.1.4 • by Realm"
+                        <TextBlock Text="AntiPilot v1.1.5 • by Realm"
                                    FontSize="11"
                                    Foreground="{DynamicResource WinTextSecondary}"
                                    Margin="8,0,0,8"/>
@@ -508,7 +508,7 @@
                                 Padding="18,16">
                             <StackPanel>
                                 <TextBlock Text="GitHub Auto-Updates" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource WinTextPrimary}" Margin="0,0,0,4"/>
-                                <TextBlock x:Name="TxtUpdateStatus" Text="Version 1.1.4  •  Updates from github.com/Realm-OS-Official/AntiPilot" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <TextBlock x:Name="TxtUpdateStatus" Text="Version 1.1.5  •  Updates from github.com/Realm-OS-Official/AntiPilot" FontSize="12" Foreground="{DynamicResource WinTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                                 <CheckBox x:Name="ChkDailyUpdates" Style="{StaticResource Win11ToggleSwitch}" IsChecked="True" Margin="0,0,0,12" Checked="ChkDailyUpdates_Changed" Unchecked="ChkDailyUpdates_Changed">
                                     <StackPanel>
