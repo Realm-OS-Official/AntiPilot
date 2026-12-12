@@ -9,7 +9,7 @@ on:
       tag:
         description: 'Release tag (e.g. v1.1.3)'
         required: true
-        default: 'v1.1.5'
+        default: 'v1.1.6'
       release_notes:
         description: 'Optional release notes markdown'
         required: false
@@ -72,7 +72,7 @@ jobs:
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
           VER="${TAG#v}"
           if [ -z "$VER" ] || [ "$VER" = "main" ]; then
-            VER="1.1.5"
+            VER="1.1.6"
           fi
           echo "version=$VER" >> "$GITHUB_OUTPUT"
 
@@ -154,14 +154,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          TITLE="AntiPilot ${TAG} — Linux MCP Capture/Input Fixes & UI Parity"
+          TITLE="AntiPilot ${TAG} — Linux Separate AI Cursor, Click Ripple & Windows Parity"
           BODY="${{ github.event.inputs.release_notes }}"
           if [ -z "$BODY" ]; then
             BODY="$(cat <<'NOTES'
           ### What's New
-          - **Linux MCP Fixes (`v1.1.5`):** Implemented `capture_screenshot` with Cairo cursor/grid overlays, `mouse_move`/`mouse_down`/`mouse_up` IPC alignment, `mouse_scroll` / `type_text` `press_enter`, `pc_wait` support, and graceful `pc_focus_window` handling on Wayland.
-          - **Matching Linux & Windows UI + 1-Click Plugin:** Native GTK4 interface matching the Windows layout, with single-click `Install Plugin to Antigravity`.
-          - **Signed APT Repository:** Update natively with `sudo apt update && sudo apt install antipilot`.
+          - **Separate AI Cursor & Click Indicator on Linux (`v1.1.6`):** Added a floating click-through ARGB32 X11/XWayland AI pointer overlay with the green `AI` pill badge and animated click ripple ring matching Windows identically—including HiDPI scaling and auto-hiding when paused or stopped.
+          - **Full Feature & UI Parity:** Identical Windows and Debian/Ubuntu/Zorin OS interface, 1-click **Install Plugin to Antigravity**, and 14 MCP desktop tools.
+          - **Signed APT Repository:** Update natively with `sudo apt update && sudo apt install -y antipilot`.
 
           *Independent open-source project by Realm — not affiliated with Google.*
           NOTES

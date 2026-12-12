@@ -21,6 +21,7 @@ from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango  # noqa: E4
 
 from . import ANTIGRAVITY_DOWNLOAD_URL, APP_NAME, APP_VERSION, GITHUB_REPO, PLUGIN_REPO
 from .backend import LinuxDesktopBackend, get_monitors_metadata, get_virtual_bounds
+from .overlay import LinuxOverlayManager
 from .protocol import (
     ActionLogEntry,
     HostSettings,
@@ -467,14 +468,22 @@ def _get_screenshots_dir() -> Path:
 
 
 class AntiPilotController:
-    def __init__(self, backend: LinuxDesktopBackend) -> None:
+    def __init__(self, backend: LinuxDesktopBackend, overlay: LinuxOverlayManager | None = None) -> None:
         self.backend = backend
         self.settings: HostSettings = load_settings()
         self.logs: list[ActionLogEntry] = []
         self._lock = threading.Lock()
         self.on_changed: list[Callable[[], Any]] = []
-        self.ai_cursor_x: int = 0
-        self.ai_cursor_y: int = 0
+        self.ai_cursor_x: int = getattr(backend, "ai_x", 0)
+        self.ai_cursor_y: int = getattr(backend, "ai_y", 0)
+        self.overlay = overlay if overlay is not None else LinuxOverlayManager()
+
+    def sync_overlay(self) -> None:
+        with self._lock:
+            vis = bool(self.settings.separate_ai_cursor) and self.settings.state == "Armed"
+            st = self.settings.state
+            ax, ay = self.ai_cursor_x, self.ai_cursor_y
+        self.overlay.update_cursor(ax, ay, vis, st)
 
     def add_log(self, action: str, detail: str, allowed: bool) -> None:
         entry = ActionLogEntry(now_hhmmss(), action, detail, allowed)
@@ -491,6 +500,7 @@ class AntiPilotController:
     def set_state(self, new_state: str, reason: str) -> None:
         with self._lock:
             self.settings.state = new_state
+        self.sync_overlay()
         self.add_log("STATE_CHANGE", f"{new_state} ({reason})", True)
 
     def handle_ipc(self, req: dict[str, Any]) -> dict[str, Any]:
@@ -558,6 +568,7 @@ class AntiPilotController:
                 if action == "mouse_move":
                     x, y = int(params["x"]), int(params["y"])
                     self.ai_cursor_x, self.ai_cursor_y = self.backend.move_mouse(x, y)
+                    self.sync_overlay()
                     self.add_log(action, f"({x}, {y})", True)
                     return {"ok": True, "data": {"x": self.ai_cursor_x, "y": self.ai_cursor_y}}
                 if action == "mouse_click":
@@ -567,6 +578,9 @@ class AntiPilotController:
                     clicks = int(params.get("clicks", 1))
                     ax, ay = self.backend.mouse_click(x, y, btn, clicks)
                     self.ai_cursor_x, self.ai_cursor_y = ax, ay
+                    self.sync_overlay()
+                    if snap.show_click_indicator:
+                        self.overlay.trigger_ripple(ax, ay, btn)
                     self.add_log(action, f"{btn} x{clicks} @ ({ax}, {ay})", True)
                     return {"ok": True, "data": {"x": ax, "y": ay}}
                 if action == "mouse_down":
@@ -574,6 +588,7 @@ class AntiPilotController:
                     y = int(params["y"]) if params.get("y") is not None else None
                     ax, ay = self.backend.mouse_button(x, y, str(params.get("button", "left")), True)
                     self.ai_cursor_x, self.ai_cursor_y = ax, ay
+                    self.sync_overlay()
                     self.add_log(action, f"({ax}, {ay})", True)
                     return {"ok": True, "data": {"x": ax, "y": ay}}
                 if action == "mouse_up":
@@ -581,6 +596,7 @@ class AntiPilotController:
                     y = int(params["y"]) if params.get("y") is not None else None
                     ax, ay = self.backend.mouse_button(x, y, str(params.get("button", "left")), False)
                     self.ai_cursor_x, self.ai_cursor_y = ax, ay
+                    self.sync_overlay()
                     self.add_log(action, f"({ax}, {ay})", True)
                     return {"ok": True, "data": {"x": ax, "y": ay}}
                 if action == "mouse_drag":
@@ -591,6 +607,7 @@ class AntiPilotController:
                     dur = int(params.get("duration_ms", params.get("durationMs", 250)))
                     ax, ay = self.backend.mouse_drag(sx, sy, ex, ey, str(params.get("button", "left")), dur)
                     self.ai_cursor_x, self.ai_cursor_y = ax, ay
+                    self.sync_overlay()
                     self.add_log(action, f"({sx},{sy}) -> ({ex},{ey})", True)
                     return {"ok": True, "data": {"endX": ax, "endY": ay}}
                 if action == "mouse_scroll":
@@ -1026,6 +1043,8 @@ class AntiPilotWindow(Adw.ApplicationWindow):
             return
         setattr(self.controller.settings, attr, sw.get_active())
         save_settings(self.controller.settings)
+        if attr == "separate_ai_cursor":
+            self.controller.sync_overlay()
 
     def _on_pause_clicked(self, _btn: Gtk.Button) -> None:
         next_state = "Paused" if self.controller.settings.state == "Armed" else "Armed"
@@ -1557,6 +1576,7 @@ class AntiPilotApp(Adw.Application):
                 Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
             )
         self.socket_server.start()
+        self.controller.sync_overlay()
         if self.start_tray:
             self.hold()
 
@@ -1569,6 +1589,7 @@ class AntiPilotApp(Adw.Application):
             self.start_tray = False
 
     def do_shutdown(self) -> None:
+        self.controller.overlay.close()
         self.socket_server.stop()
         Adw.Application.do_shutdown(self)
 

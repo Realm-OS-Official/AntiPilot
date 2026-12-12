@@ -43,7 +43,7 @@ Running a newer `AntiPilotSetup.exe` automatically detects and updates your exis
    ```bash
    sudo apt update && sudo apt install antipilot
    ```
-   *(Or download `antipilot_1.1.5_amd64.deb` directly from [Releases](../../releases) and run `sudo apt install ./antipilot_1.1.5_amd64.deb`.)*
+   *(Or download `antipilot_1.1.6_amd64.deb` directly from [Releases](../../releases) and run `sudo apt install ./antipilot_1.1.6_amd64.deb`.)*
 2. Launch **AntiPilot** from your application menu (or run `antipilot`), open **Quick Start**, and click **Install Plugin to Antigravity**. On Wayland, approve the initial remote-desktop/screen prompt so AntiPilot can save your session token.
 
 ---
@@ -80,7 +80,7 @@ Running a newer `AntiPilotSetup.exe` automatically detects and updates your exis
 ### Build Linux `.deb` Package (Debian / Ubuntu / Zorin OS)
 ```bash
 ./linux/packaging/build-deb.sh
-sudo apt install ./dist/antipilot_1.1.5_amd64.deb
+sudo apt install ./dist/antipilot_1.1.6_amd64.deb
 ```
 
 ### Publish Windows App & Installer (`.NET 10 SDK` on Windows)
