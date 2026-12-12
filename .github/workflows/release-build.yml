@@ -174,6 +174,43 @@ jobs:
             gh release create "$TAG" release-assets/* --title "$TITLE" --notes "$BODY"
           fi
 
+      - name: Download APT repository artifact
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: apt-repo
+          path: apt-repo-out
+
+      - name: Sync APT repository to AntiPilot-Website
+        env:
+          DEPLOY_KEY: ${{ secrets.APT_WEBSITE_DEPLOY_KEY }}
+        continue-on-error: true
+        run: |
+          if [ -z "${DEPLOY_KEY:-}" ] || [ ! -f apt-repo-out/dists/stable/InRelease ]; then
+            echo "Skipping APT sync (no deploy key or apt-repo artifact)."
+            exit 0
+          fi
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          SSH_DIR="$(mktemp -d)"
+          chmod 700 "$SSH_DIR"
+          printf '%s\n' "$DEPLOY_KEY" > "$SSH_DIR/id_ed25519"
+          chmod 600 "$SSH_DIR/id_ed25519"
+          ssh-keyscan -t ed25519 github.com > "$SSH_DIR/known_hosts" 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i $SSH_DIR/id_ed25519 -o UserKnownHostsFile=$SSH_DIR/known_hosts -o StrictHostKeyChecking=yes"
+          git clone --depth 1 git@github.com:Realm-OS-Official/AntiPilot-Website.git /tmp/ap-site
+          rm -rf /tmp/ap-site/apt
+          mkdir -p /tmp/ap-site/apt
+          cp -r apt-repo-out/* /tmp/ap-site/apt/
+          cd /tmp/ap-site
+          git config user.name "Realm"
+          git config user.email "realmos.official@outlook.com"
+          git add apt/
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto-update signed APT repository for ${TAG}"
+            git push origin main
+          fi
+          rm -rf "$SSH_DIR" /tmp/ap-site
+
       - name: Trigger Discord Release Notifier
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
